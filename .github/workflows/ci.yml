@@ -70,6 +70,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: android-test-bundle, path: app/build/app/outputs/bundle/release/app-release.aab, retention-days: 7 }
 
+  # One job for both, because Mac machines are scarce. When none was free, use "Re-run failed jobs" on the run page.
   ios:
     needs: app
     runs-on: macos-latest
@@ -82,6 +83,17 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - name: Build for iOS
         run: ../.github/build.sh flutter build ios --release --no-codesign
+      - name: Use the app on the smallest and the largest iPhone here
+        run: |
+          pick() { xcrun simctl list devices available | grep -E "$1" | tail -1 | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}'; }
+          small=$(pick 'iPhone (SE|[0-9]+e) ?') || small=$(pick 'iPhone [0-9]+ \(')
+          large=$(pick 'iPhone .*Pro Max')
+          for id in "$small" "$large"; do
+            xcrun simctl list devices | grep "$id"
+            xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
+            ../.github/build.sh flutter test integration_test -d "$id"
+            xcrun simctl shutdown "$id"
+          done
 
   # The app itself, started and used on the oldest and a recent Android.
   android-run:
@@ -116,26 +128,3 @@ jobs:
           disable-animations: false
           working-directory: app
           script: ../.github/build.sh flutter test integration_test -d emulator-5554
-
-  # The same on the smallest and the largest iPhone that the build machine offers.
-  ios-run:
-    needs: app
-    runs-on: macos-latest
-    timeout-minutes: 60
-    defaults: { run: { working-directory: app } }
-    steps:
-      - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@v2
-        with: { flutter-version: "${{ env.FLUTTER }}", cache: true }
-      - run: flutter pub get --enforce-lockfile
-      - name: Use the app
-        run: |
-          pick() { xcrun simctl list devices available | grep -E "$1" | tail -1 | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}'; }
-          small=$(pick 'iPhone (SE|[0-9]+e) ?') || small=$(pick 'iPhone [0-9]+ \(')
-          large=$(pick 'iPhone .*Pro Max')
-          for id in "$small" "$large"; do
-            xcrun simctl list devices | grep "$id"
-            xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
-            ../.github/build.sh flutter test integration_test -d "$id"
-            xcrun simctl shutdown "$id"
-          done
