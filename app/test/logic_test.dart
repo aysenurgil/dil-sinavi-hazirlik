@@ -153,11 +153,14 @@ void main() {
 
     test('quick check offers one right meaning and two of the same kind', () {
       final f = Fixture();
-      for (final w in f.store.book.words.values) {
+      // The options are random, so every word is drawn several times.
+      for (final w in [for (var i = 0; i < 10; i++) ...f.store.book.words.values]) {
         final o = f.store.checkOptions(w);
         expect(o, contains(w));
-        expect({for (final x in o) x.tr}, hasLength(3), reason: w.lemma);
+        expect(o, hasLength(3), reason: w.lemma);
         expect(o.every((x) => x.pos == w.pos), true, reason: w.lemma);
+        final meanings = [for (final x in o) ...{for (final m in x.tr.split(',')) m.trim()}];
+        expect(meanings.toSet(), hasLength(meanings.length), reason: '${w.lemma}: $meanings');
       }
     });
 

@@ -206,11 +206,14 @@ class Store extends ChangeNotifier {
 
   int get everyCheck => checkEvery(db.lastChecks(20));
 
-  /// The right meaning plus two of the same kind, shuffled.
+  /// The right meaning plus two of the same kind, shuffled. No two options share a meaning.
   List<Word> checkOptions(Word w) {
-    bool differs(Word o) => o.id != w.id && o.pos == w.pos && !_shares(o.tr, w.tr);
-    final pool = book.words.values.where(differs).toList()..shuffle(_random);
-    return [w, ...pool.take(2)]..shuffle(_random);
+    final options = [w];
+    for (final o in book.words.values.where((o) => o.pos == w.pos).toList()..shuffle(_random)) {
+      if (options.length == 3) break;
+      if (options.every((x) => !_shares(o.tr, x.tr))) options.add(o);
+    }
+    return options..shuffle(_random);
   }
 
   static bool _shares(String a, String b) {

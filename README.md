@@ -67,7 +67,7 @@ flutter run
 - [ ] Beta, ardından App Store ve Google Play
 - [ ] Sunucu: hesap, yedekleme, lig, Premium
 
-Ayrıntı: [PLAN.md](PLAN.md) · [Araştırma](docs/arastirma.md) · [Yayın adımları](docs/yayin.md) · [Güvenlik](SECURITY.md)
+Ayrıntı: [Yapılacaklar](yapılacak.md) · [PLAN.md](PLAN.md) · [Araştırma](docs/arastirma.md) · [Yayın adımları](docs/yayin.md) · [Güvenlik](SECURITY.md)
 
 ## Haklar
 

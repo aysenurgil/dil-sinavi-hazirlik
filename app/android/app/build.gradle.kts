@@ -14,7 +14,7 @@ val keys = Properties().apply {
 
 android {
     namespace = "app.dilsinavihazirlik"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37 // flutter_local_notifications is compiled against 37; Flutter's default is 36.
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

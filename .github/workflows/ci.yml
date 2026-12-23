@@ -58,7 +58,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with: { flutter-version: "${{ env.FLUTTER }}", cache: true }
       - run: flutter pub get --enforce-lockfile
-      - run: flutter build appbundle --release
+      - name: Build the app bundle
+        run: ../.github/build.sh flutter build appbundle --release
       - name: Native libraries fit 16 KB pages
         run: |
           mkdir out && cd out && unzip -q ../build/app/outputs/bundle/release/app-release.aab 'base/lib/arm64-v8a/*'
@@ -79,4 +80,5 @@ jobs:
       - uses: subosito/flutter-action@v2
         with: { flutter-version: "${{ env.FLUTTER }}", cache: true }
       - run: flutter pub get --enforce-lockfile
-      - run: flutter build ios --release --no-codesign
+      - name: Build for iOS
+        run: ../.github/build.sh flutter build ios --release --no-codesign
