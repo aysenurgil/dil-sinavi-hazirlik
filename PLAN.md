@@ -245,10 +245,13 @@ Hedefler yayın engelidir; yayın derlemesinde ve gerçek cihazda ölçülür.
 **Nasıl**
 
 - Buz zemini tek resim olarak bir kez çizilir, canlı bulanıklık uygulanmaz. Zemin hareket etmez.
+- Canlı bulanıklık yalnız menü çubuğunda; ekranda en çok bir tane.
+- Ekranların tekrar tekrar sorduğu sayılar veri değişene kadar saklanır (`Store._keep`). İki yıllık veriyle açılışı ve okumayı `logic_test.dart` sınar.
 - Sürüklemede yalnız kartın dönüşümü güncellenir, ekran yeniden kurulmaz.
 - Aynı anda en çok bir gerçek kart ve arkasında bir boş yüzey çizilir.
 - Kart sürüklenirken `Opacity` ve `saveLayer` yok; ekran geçişleri kısa süre solma kullanır, gerçek cihazda ölçülecek. Köşeler kırpma yerine kenarlıkla yuvarlanır.
-- Sistemde yüksek kontrast açıksa cam düz yüzeye döner. Yavaş cihaz için otomatik geçiş, gerçek cihaz ölçümü gerektirirse eklenecek.
+- Sistemde yüksek kontrast açıksa cam düz yüzeye döner. Kare süreleri izlenir: 120 karenin dörtte biri 20 ms'yi aşarsa bulanıklık, gölge ve geçişler kendiliğinden kapanır (`ui/quality.dart`). Ayarlar > Sade görünüm ile elle de seçilir; kullanıcının seçimi hiç değiştirilmez.
+- 29 telefon, katlanır ve tablet ölçüsü çentik paylarıyla, dik ve yatay sınanır (`devices_test.dart`). CI uygulamayı Android 7 ve 15 emülatöründe, küçük ve büyük iPhone simülatöründe açıp kullanır (`integration_test/`). Akıcılık ölçümü yine gerçek telefon ister.
 - Büyük veri okuma ve JSON çözme ayrı isolate'te.
 - Veritabanı: `due`, `received_at` ve lig sıralaması indeksli. Sorgu hedefi p95 100 ms altı. Yayından önce k6 yük testi.
 

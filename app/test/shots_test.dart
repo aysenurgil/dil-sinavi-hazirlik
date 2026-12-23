@@ -62,6 +62,7 @@ void main() {
     ('ios', Size(393, 852), TargetPlatform.iOS, false, EdgeInsets.fromLTRB(0, 59, 0, 34)),
     ('ios-dark', Size(393, 852), TargetPlatform.iOS, true, EdgeInsets.fromLTRB(0, 59, 0, 34)),
     ('android', Size(412, 915), TargetPlatform.android, false, EdgeInsets.fromLTRB(0, 40, 0, 24)),
+    ('yatay', Size(874, 402), TargetPlatform.iOS, false, EdgeInsets.fromLTRB(62, 0, 62, 21)),
     ('duo', Size(890, 626), TargetPlatform.iOS, false, EdgeInsets.fromLTRB(0, 24, 0, 20)),
     ('fold', Size(984, 1092), TargetPlatform.android, true, EdgeInsets.fromLTRB(0, 32, 0, 24)),
   ]) {
@@ -72,7 +73,7 @@ void main() {
         await t.runAsync(loadFonts);
         t.view.physicalSize = size * 2;
         t.view.devicePixelRatio = 2;
-        t.view.padding = t.view.viewPadding = FakeViewPadding(top: pad.top * 2, bottom: pad.bottom * 2);
+        t.view.padding = t.view.viewPadding = FakeViewPadding(left: pad.left * 2, top: pad.top * 2, right: pad.right * 2, bottom: pad.bottom * 2);
         t.platformDispatcher.platformBrightnessTestValue = dark ? Brightness.dark : Brightness.light;
         final f = server ? Fixture(shop: FakeShop(available: true), cloud: FakeCloud(email: 'deneme@example.com')) : Fixture(cloud: FakeCloud(available: false));
         f.store.setGoal(30);

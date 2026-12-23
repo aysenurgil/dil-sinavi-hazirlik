@@ -50,7 +50,7 @@ class _WordsPageState extends State<WordsPage> {
       color: ice.bg,
       child: Stack(children: [
         const Positioned.fill(child: IceBackground()),
-        Center(
+        Sides(child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
             child: Column(children: [
@@ -124,7 +124,7 @@ class _WordsPageState extends State<WordsPage> {
                 ),
             ]),
           ),
-        ),
+        )),
       ]),
     );
   }

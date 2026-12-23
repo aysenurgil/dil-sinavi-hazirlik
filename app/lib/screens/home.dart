@@ -15,8 +15,9 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = Scope.of(context), ice = Ice.of(context), done = s.doneToday, target = s.target, streak = s.currentStreak, wide = isWide(context);
-    final short = MediaQuery.sizeOf(context).height < 720;
-    final ring = wide ? 280.0 : short ? 168.0 : 216.0;
+    final height = MediaQuery.sizeOf(context).height;
+    // Held sideways the ring gives way, so the button below it stays on the screen.
+    final ring = (height - 296).clamp(96.0, wide ? 280.0 : height < 720 ? 168.0 : 216.0);
     final weak = s.weak.length, left = s.daysLeft, plan = s.plan;
 
     final head = Row(crossAxisAlignment: CrossAxisAlignment.end, children: [

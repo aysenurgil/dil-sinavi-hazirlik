@@ -1,11 +1,13 @@
 import 'package:dilsinavihazirlik/data/words.dart';
 import 'package:dilsinavihazirlik/logic/questions.dart';
 import 'package:dilsinavihazirlik/main.dart';
+import 'package:dilsinavihazirlik/screens/profile.dart' show SwitchRow;
 import 'package:dilsinavihazirlik/screens/question.dart';
 import 'package:dilsinavihazirlik/screens/round.dart';
 import 'package:dilsinavihazirlik/ui/motion.dart';
 import 'package:dilsinavihazirlik/ui/parts.dart';
 import 'package:dilsinavihazirlik/ui/theme.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoSwitch;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -364,5 +366,29 @@ void main() {
     expect(f.store.cards, hasLength(1));
     handle.dispose();
     await t.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('only the tab bar blurs live; the simple look has no blur and no movement', (t) async {
+    final f = Fixture(cloud: FakeCloud(available: false))..store.finishOnboarding();
+    f.study(12);
+    await open(t, f, still: false);
+    await t.pump(const Duration(seconds: 3));
+    expect(find.byType(BackdropFilter), findsOneWidget);
+    await tap(t, find.byWidgetPredicate((w) => w is Tap && w.label == 'Profil'));
+    await t.pump(const Duration(seconds: 2));
+    await tap(t, find.text('Ayarlar'));
+    await t.pump(const Duration(seconds: 1));
+    await tap(t, find.descendant(of: find.widgetWithText(SwitchRow, 'Sade görünüm'), matching: find.byType(CupertinoSwitch)));
+    expect(f.store.simple, isTrue);
+    await t.pump(const Duration(seconds: 2));
+    expect(find.byType(BackdropFilter), findsNothing);
+    await tap(t, find.byWidgetPredicate((w) => w is RoundGlass && w.label == 'Geri'));
+    await t.pump(const Duration(seconds: 1));
+    expect(find.byType(BackdropFilter), findsNothing);
+    await t.tap(find.byWidgetPredicate((w) => w is Tap && w.label == 'Özet'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 20));
+    expect(find.byType(Panes), findsOneWidget, reason: 'the old screen is gone at once');
+    expect(t.takeException(), isNull);
   });
 }

@@ -46,6 +46,7 @@ flutter run
 | Ne | Komut |
 |---|---|
 | Uygulama | `cd app && flutter test --exclude-tags shots` |
+| Gerçek telefonda veya emülatörde | `cd app && flutter test integration_test -d CİHAZ` |
 | Kelime tabloları | `python3 content/build.py` |
 | Yasal ve destek sayfaları | `python3 web/build.py` |
 | Tasarım kaynağı | `python3 design/build.py && node design/check.js` |

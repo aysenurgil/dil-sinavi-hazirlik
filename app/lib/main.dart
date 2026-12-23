@@ -14,6 +14,7 @@ import 'services/device.dart';
 import 'services/store_shop.dart';
 import 'services/supabase_cloud.dart';
 import 'ui/parts.dart';
+import 'ui/quality.dart';
 import 'ui/theme.dart';
 
 Future<void> main() async {
@@ -22,6 +23,7 @@ Future<void> main() async {
   final (dir, book, cloud, shop) = await (getApplicationSupportDirectory(), WordBook.load(), SupabaseCloud.start(), StoreShop.start()).wait;
   final store = Store(db: Db.open('${dir.path}/progress.db'), book: book, cloud: cloud, shop: shop, reminders: DeviceReminders(), speech: DeviceSpeech(), files: DeviceFiles());
   runApp(App(store: store));
+  SlowPhoneWatch(store).start();
 }
 
 class App extends StatelessWidget {

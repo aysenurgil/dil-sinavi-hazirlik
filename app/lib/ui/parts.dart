@@ -102,7 +102,7 @@ class Frost extends StatelessWidget {
   Widget build(BuildContext context) {
     final ice = Ice.of(context), shape = BorderRadius.circular(radius);
     return CustomPaint(
-      painter: _Shade(shape, ice.shadow, 15, 10),
+      painter: Scope.of(context).simple ? null : _Shade(shape, ice.shadow, 15, 10),
       child: DecoratedBox(
         decoration: BoxDecoration(color: color ?? ice.mat, borderRadius: shape),
         child: DecoratedBox(
@@ -115,9 +115,11 @@ class Frost extends StatelessWidget {
   }
 }
 
-/// Live glass, only for navigation and controls that float over content.
+/// Glass. Only the tab bar is [live]: content scrolls under it. Everything else lies on ice that
+/// is already blurred, where a live blur would cost the most of the whole screen and change nothing.
 class Glass extends StatelessWidget {
-  const Glass({super.key, required this.child, required this.radius, this.padding = EdgeInsets.zero, this.color});
+  const Glass({super.key, required this.child, required this.radius, this.padding = EdgeInsets.zero, this.color, this.live = false});
+  final bool live;
   final Widget child;
   final BorderRadius radius;
   final EdgeInsets padding;
@@ -125,14 +127,14 @@ class Glass extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ice = Ice.of(context), solid = MediaQuery.highContrastOf(context);
+    final ice = Ice.of(context), solid = MediaQuery.highContrastOf(context) || (live && Scope.of(context).simple);
     final fill = DecoratedBox(
       decoration: BoxDecoration(color: solid ? Color.alphaBlend(ice.sheet, ice.bg).withValues(alpha: 1) : color ?? ice.glass, borderRadius: radius, border: Border.all(color: ice.edge, width: .75)),
       child: Padding(padding: padding, child: child),
     );
     return CustomPaint(
-      painter: _Shade(radius, ice.shadow, 12, 8),
-      child: ClipRRect(borderRadius: radius, child: solid ? fill : BackdropFilter(filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16), child: fill)),
+      painter: Scope.of(context).simple ? null : _Shade(radius, ice.shadow, 12, 8),
+      child: ClipRRect(borderRadius: radius, child: solid || !live ? fill : BackdropFilter(filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16), child: fill)),
     );
   }
 }
@@ -437,6 +439,14 @@ class _RingPainter extends CustomPainter {
 
 // ---------- Page layouts ----------
 
+/// Keeps content clear of the notch when the phone is held sideways. The ice still fills the screen.
+class Sides extends StatelessWidget {
+  const Sides({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => SafeArea(top: false, bottom: false, child: child);
+}
+
 /// One column on phones; two panes, split at the hinge, from 840 dp.
 class Panes extends StatelessWidget {
   const Panes({super.key, required this.left, required this.right, this.nav = true, this.centered = false, this.footer});
@@ -455,7 +465,7 @@ class Panes extends StatelessWidget {
     final safe = MediaQuery.paddingOf(context);
     if (!isWide(context)) {
       final body = [...left, ...right];
-      return Column(children: [
+      return Sides(child: Column(children: [
         Expanded(
           child: LayoutBuilder(
             builder: (_, box) => SingleChildScrollView(
@@ -470,7 +480,7 @@ class Panes extends StatelessWidget {
           ),
         ),
         if (footer != null) Padding(padding: EdgeInsets.fromLTRB(20, 0, 20, safe.bottom + 16), child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 600), child: footer)),
-      ]);
+      ]));
     }
     final (l, r) = split(context);
     Widget pane(List<Widget> kids, {Widget? bottom}) => LayoutBuilder(
@@ -488,9 +498,10 @@ class Panes extends StatelessWidget {
             if (bottom != null) Padding(padding: EdgeInsets.only(bottom: safe.bottom + 24), child: bottom),
           ]),
         );
+    final start = safe.left + (nav ? 100 : 24), end = safe.right + 16;
     return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Padding(padding: EdgeInsets.only(left: nav ? 100 : 24, right: 12), child: SizedBox(width: l - 12 - (nav ? 100 : 24), child: pane(left, bottom: footer))),
-      Padding(padding: const EdgeInsets.only(left: 12, right: 16), child: SizedBox(width: r - 28, child: pane(right))),
+      Padding(padding: EdgeInsets.only(left: start, right: 12), child: SizedBox(width: l - 12 - start, child: pane(left, bottom: footer))),
+      Padding(padding: EdgeInsets.only(left: 12, right: end), child: SizedBox(width: r - 12 - end, child: pane(right))),
     ]);
   }
 
@@ -500,7 +511,9 @@ class Panes extends StatelessWidget {
     for (final f in MediaQuery.displayFeaturesOf(context)) {
       if (f.bounds.height > f.bounds.width && f.bounds.left > 200 && f.bounds.right < w - 200) return (f.bounds.center.dx, w - f.bounds.center.dx);
     }
-    return (w / 2, w / 2);
+    // Sideways with a notch there is little width: share what is left after the tab rail evenly.
+    final shift = MediaQuery.paddingOf(context).horizontal > 0 ? 42.0 : 0.0;
+    return (w / 2 + shift, w / 2 - shift);
   }
 }
 
@@ -517,7 +530,7 @@ class SubPage extends StatelessWidget {
       color: ice.bg,
       child: Stack(children: [
         const Positioned.fill(child: IceBackground()),
-        Center(
+        Sides(child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
             child: Column(children: [
@@ -533,7 +546,7 @@ class SubPage extends StatelessWidget {
               if (footer != null) Padding(padding: EdgeInsets.fromLTRB(20, 0, 20, max(safe.bottom, keyboard) + 16), child: footer),
             ]),
           ),
-        ),
+        )),
       ]),
     );
   }

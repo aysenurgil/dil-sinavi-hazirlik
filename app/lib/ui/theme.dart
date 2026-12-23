@@ -21,7 +21,7 @@ class Ice {
     facets: [Color(0xFFFBFDFF), Color(0xFFD9E8F6), Color(0xFFE8EDF8), Color(0xFFC6DDF3)],
     ink: Color(0xFF0B1524), ink2: Color(0xFF4E5C6C), ink3: Color(0xFFA3B0BF),
     tint: Color(0xFF1E6EF4), no: Color(0xFFC2410C), mid: Color(0xFF94C0F5), low: Color(0xFFCBDDF0),
-    mat: Color(0x9EFFFFFF), card: Color(0xB3FFFFFF), glass: Color(0x80FFFFFF), sheet: Color(0xF0F6FAFE),
+    mat: Color(0x9EFFFFFF), card: Color(0xB3FFFFFF), glass: Color(0x80FFFFFF), sheet: Color(0xFFF6FAFE),
     soft: Color(0x1C1E6EF4), fill: Color(0x26506E96), line: Color(0x38324B6E), lens: Color(0x295A78A0),
     edge: Color(0xF2FFFFFF), shadow: Color(0x21284B7D),
   );
@@ -32,7 +32,7 @@ class Ice {
     facets: [Color(0xFF0E1826), Color(0xFF16273D), Color(0xFF111C2E), Color(0xFF1C3450)],
     ink: Color(0xFFF3F7FC), ink2: Color(0xFFA9B7C8), ink3: Color(0xFF5F6E80),
     tint: Color(0xFF5CB8FF), no: Color(0xFFFF8A5C), mid: Color(0xFF2F6DA8), low: Color(0xFF2A3E55),
-    mat: Color(0x21789BC8), card: Color(0x2B82A5D2), glass: Color(0x2B8CAAD2), sheet: Color(0xF51C2A3E),
+    mat: Color(0x21789BC8), card: Color(0x2B82A5D2), glass: Color(0x2B8CAAD2), sheet: Color(0xFF1C2A3E),
     soft: Color(0x295CB8FF), fill: Color(0x2E96B4D7), line: Color(0x33AAC3E1), lens: Color(0x33A0BEE1),
     edge: Color(0x38FFFFFF), shadow: Color(0x59000000),
   );

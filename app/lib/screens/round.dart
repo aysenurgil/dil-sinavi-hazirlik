@@ -100,7 +100,7 @@ class _RoundScreenState extends State<RoundScreen> {
   Widget _narrow(BuildContext context) {
     final safe = MediaQuery.paddingOf(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, safe.top + 14, 20, safe.bottom + 12),
+      padding: EdgeInsets.fromLTRB(20 + safe.left, safe.top + 14, 20 + safe.right, safe.bottom + 12),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
@@ -114,11 +114,11 @@ class _RoundScreenState extends State<RoundScreen> {
     final safe = MediaQuery.paddingOf(context);
     final (l, r) = Panes.split(context);
     return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Padding(padding: EdgeInsets.fromLTRB(24, safe.top + 24, 12, safe.bottom + 36), child: SizedBox(width: l - 36, child: _stack(context))),
+      Padding(padding: EdgeInsets.fromLTRB(24 + safe.left, safe.top + 24, 12, safe.bottom + 36), child: SizedBox(width: l - 36 - safe.left, child: _stack(context))),
       Padding(
-        padding: EdgeInsets.fromLTRB(12, safe.top + 24, 24, safe.bottom + 24),
+        padding: EdgeInsets.fromLTRB(12, safe.top + 24, 24 + safe.right, safe.bottom + 24),
         child: SizedBox(
-          width: r - 36,
+          width: r - 36 - safe.right,
           child: _tight(context)
               ? SingleChildScrollView(child: Column(children: [_bar(context), _score(context), _controls(context)]))
               : Column(children: [_bar(context), _score(context), Expanded(child: HistoryCard(s.history)), const SizedBox(height: 24), _controls(context)]),
@@ -164,10 +164,14 @@ class _RoundScreenState extends State<RoundScreen> {
     );
   }
 
-  Widget _stack(BuildContext context) => Stack(clipBehavior: Clip.none, children: [
-        const Positioned(left: 22, right: 22, top: 14, bottom: -12, child: ExcludeSemantics(child: Opacity(opacity: .6, child: Frost(radius: 38, child: SizedBox.expand())))),
+  Widget _stack(BuildContext context) {
+    final ice = Ice.of(context);
+    return Stack(clipBehavior: Clip.none, children: [
+        // Already see-through instead of wrapped in Opacity, which would need an extra layer in every frame of a drag.
+        Positioned(left: 22, right: 22, top: 14, bottom: -12, child: ExcludeSemantics(child: Frost(radius: 38, color: ice.mat.withValues(alpha: ice.mat.a * .6), child: const SizedBox.expand()))),
         Positioned.fill(child: SwipeCard(key: _card, session: s, onAct: _act)),
-      ]);
+    ]);
+  }
 
   /// Large text on a short screen: the word comes first, the gesture hint goes.
   static bool _tight(BuildContext c) => MediaQuery.sizeOf(c).height / MediaQuery.textScalerOf(c).scale(1) < 520;

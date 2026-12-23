@@ -2,12 +2,14 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:dilsinavihazirlik/data/backup.dart';
+import 'package:dilsinavihazirlik/data/db.dart';
 import 'package:dilsinavihazirlik/data/words.dart';
 import 'package:dilsinavihazirlik/logic/questions.dart';
 import 'package:dilsinavihazirlik/logic/rules.dart';
 import 'package:dilsinavihazirlik/logic/session.dart';
 import 'package:dilsinavihazirlik/logic/store.dart';
 import 'package:dilsinavihazirlik/services/services.dart';
+import 'package:dilsinavihazirlik/ui/quality.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
@@ -354,6 +356,75 @@ void main() {
       final f = Fixture()..study(12);
       final s = Session(f.store, f.store.queue());
       expect((s.done, s.target), (12, 30));
+    });
+  });
+
+  test('kept results are never out of date', () {
+    final f = Fixture(), s = f.store, r = Random(5);
+    s.finishOnboarding();
+    String all(Store s) => [
+          s.order.take(80), s.queue(), s.target, s.doneToday, s.weak, s.treasury, s.upcoming, s.currentStreak, s.longestStreak, s.bestCombo, s.everyCheck, s.badges,
+        ].join('|');
+    for (var i = 0; i < 600; i++) {
+      all(s); // Fills what is kept, so a missing reset would show below.
+      switch (r.nextInt(14)) {
+        case 0:
+          s.undo();
+        case 1:
+          s.endRound();
+        case 2:
+          f.later(Duration(hours: r.nextInt(40)));
+        case 3:
+          s.setGoal([10, 20, 30, 50][r.nextInt(4)]);
+        case 4:
+          s.setExam(Exam.values[r.nextInt(Exam.values.length)]);
+        case 5:
+          f.shop.grant(r.nextBool());
+        default:
+          f.later(const Duration(seconds: 5));
+          final q = s.queue(limit: 5);
+          if (q.isNotEmpty) s.review(q.first, known: r.nextInt(3) > 0, check: r.nextInt(4) == 0);
+      }
+      expect(all(s), all(f.make()), reason: 'step $i');
+    }
+  });
+
+  test('two years of daily study stay quick to open and to read', () {
+    final f = Fixture(), db = f.store.db, r = Random(1), ids = f.store.book.words.keys.toList(), start = DateTime(2024, 11, 14, 19).toUtc();
+    db.transaction(() {
+      for (var d = 0; d < 730; d++) {
+        final day = start.add(Duration(days: d)).millisecondsSinceEpoch ~/ 86400000;
+        for (var i = 0; i < 50; i++) {
+          db.addEvent(EventRow(id: '$d-$i', wordId: ids[r.nextInt(ids.length)], rating: r.nextInt(5) == 0 ? 1 : 3, kind: 'swipe', at: start.add(Duration(days: d, seconds: i * 6)), day: day, xp: 10, combo: i % 12));
+        }
+        db.putDay(day, const DayRow(50, 500, true));
+      }
+    });
+    final clock = Stopwatch()..start(), s = f.make();
+    final numbers = [s.queue().length, s.weak.length, s.upcoming, s.badges.length, s.currentStreak];
+    // About 20 ms on a computer. The limit is wide because test machines differ; it catches a lost index or a query per word.
+    expect(clock.elapsedMilliseconds, lessThan(400), reason: '$numbers');
+  });
+
+  group('a slow phone', () {
+    const quick = Duration(milliseconds: 6), late = Duration(milliseconds: 30);
+    bool run(SlowPhoneWatch w, int frames, bool Function(int) isLate) => [for (var i = 0; i < frames; i++) w.add(quick, isLate(i) ? late : quick)].contains(true);
+
+    test('is noticed when a quarter of the frames is late, not for the first frames or a single hiccup', () {
+      final s = Fixture().store;
+      expect(run(SlowPhoneWatch(s), 1000, (i) => i < 60), isFalse, reason: 'only the start is slow');
+      expect(run(SlowPhoneWatch(s), 1000, (i) => i % 10 == 0), isFalse);
+      expect(run(SlowPhoneWatch(s), 1000, (i) => i % 3 == 0), isTrue);
+    });
+
+    test('gets the simple look, kept for the next start, but never against the user', () {
+      final f = Fixture();
+      expect((f.store.simple, f.store.simpleDecided), (false, false));
+      f.store.simplify();
+      expect((f.make().simple, f.make().simpleDecided), (true, true));
+      f.store.setSimple(false);
+      f.store.simplify();
+      expect((f.make().simple, f.make().simpleDecided), (false, true));
     });
   });
 }

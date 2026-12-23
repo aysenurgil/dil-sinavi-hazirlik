@@ -278,7 +278,8 @@ class SettingsPage extends StatelessWidget {
     return SubPage(title: 'Ayarlar', children: [
       Frost(
         child: Column(children: [
-          SwitchRow(title: 'Titreşim', value: s.haptics, onChanged: s.setHaptics, last: !s.cloud.available),
+          SwitchRow(title: 'Titreşim', value: s.haptics, onChanged: s.setHaptics),
+          SwitchRow(title: 'Sade görünüm', subtitle: 'Bulanıklığı ve geçiş efektlerini kapatır. Eski telefonlarda daha akıcıdır.', value: s.simple, onChanged: s.setSimple, last: !s.cloud.available),
           if (s.cloud.available) SwitchRow(title: 'Lige katıl', subtitle: 'Kapalıyken adın hiçbir sıralamada görünmez.', value: s.inLeague, onChanged: s.setInLeague, last: true),
         ]),
       ),

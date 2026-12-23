@@ -104,23 +104,23 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     );
 
     final nav = switch ((wide, isApple)) {
-      (true, true) => Positioned(left: 16, top: 0, bottom: 0, width: 70, child: Center(child: Glass(radius: BorderRadius.circular(32), padding: const EdgeInsets.all(5), child: rail))),
+      (true, true) => Positioned(left: 16 + safe.left, top: 0, bottom: 0, width: 70, child: Center(child: Glass(live: true, radius: BorderRadius.circular(32), padding: const EdgeInsets.all(5), child: rail))),
       (true, false) => Positioned(
           left: 0,
           top: 0,
           bottom: 0,
-          width: 84,
-          child: Glass(radius: const BorderRadius.horizontal(right: Radius.circular(28)), padding: EdgeInsets.fromLTRB(7, safe.top, 7, safe.bottom), child: Center(child: rail))),
+          width: 84 + safe.left,
+          child: Glass(live: true, radius: const BorderRadius.horizontal(right: Radius.circular(28)), padding: EdgeInsets.fromLTRB(7 + safe.left, safe.top, 7, safe.bottom), child: Center(child: rail))),
       (false, true) => Positioned(
           left: 20,
           right: 20,
           bottom: safe.bottom > 0 ? safe.bottom - 10 : 20,
-          child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: Glass(radius: BorderRadius.circular(31), padding: const EdgeInsets.all(4), child: bar)))),
+          child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: Glass(live: true, radius: BorderRadius.circular(31), padding: const EdgeInsets.all(4), child: bar)))),
       (false, false) => Positioned(
           left: 0,
           right: 0,
           bottom: 0,
-          child: Glass(radius: const BorderRadius.vertical(top: Radius.circular(26)), padding: EdgeInsets.fromLTRB(12, 8, 12, safe.bottom + 12), child: Center(heightFactor: 1, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 520), child: bar)))),
+          child: Glass(live: true, radius: const BorderRadius.vertical(top: Radius.circular(26)), padding: EdgeInsets.fromLTRB(12, 8, 12, safe.bottom + 12), child: Center(heightFactor: 1, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 520), child: bar)))),
     };
 
     return ColoredBox(

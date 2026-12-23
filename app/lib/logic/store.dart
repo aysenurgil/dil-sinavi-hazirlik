@@ -41,6 +41,8 @@ class Store extends ChangeNotifier {
     name = s['name'];
     avatar = int.tryParse(s['avatar'] ?? '') ?? 0;
     perfect = s['perfect'] == '1';
+    simpleDecided = s['simple'] != null;
+    simple = simpleDecided && s['simple'] != '0';
     later = {for (final id in jsonDecode(s['later'] ?? '[]') as List) id as int};
     return s;
   }
@@ -65,6 +67,9 @@ class Store extends ChangeNotifier {
 
   /// All ten practice questions right at least once.
   late bool perfect;
+
+  /// No blur, no transitions: for phones that cannot draw them smoothly, or by choice.
+  late bool simple, simpleDecided;
 
   /// Words the level test found known: they come after all others.
   late Set<int> later;
@@ -97,6 +102,22 @@ class Store extends ChangeNotifier {
     super.dispose();
   }
 
+  // ---------- Kept results ----------
+  final Map<String, Object?> _kept = {};
+  Object? _keptFor;
+
+  /// Works [f] out once and keeps it until the data, the day or the decks change:
+  /// screens ask for the same numbers many times while they are drawn.
+  T _keep<T>(String name, T Function() f) {
+    final now = (db.revision, today, book.decks.length, shop.premium, shop.available);
+    if (now != _keptFor) {
+      _kept.clear();
+      _keptFor = now;
+    }
+    if (_kept.containsKey(name)) return _kept[name] as T;
+    return _kept[name] = f();
+  }
+
   // ---------- Settings ----------
   int get today => dayOf(now());
   int? get daysLeft => examDate == null ? null : dayOf(examDate!) - today;
@@ -105,6 +126,16 @@ class Store extends ChangeNotifier {
   void setExamDate(DateTime? d) => _save(() => examDate = d, 'exam_date', d == null ? null : '${d.year}-${_two(d.month)}-${_two(d.day)}');
   void setGoal(int g) => _save(() => goal = g, 'goal', '$g');
   void setHaptics(bool on) => _save(() => haptics = on, 'haptics', on ? '1' : '0');
+  void setSimple(bool on) => _save(() {
+        simple = on;
+        simpleDecided = true;
+      }, 'simple', on ? '1' : '0');
+
+  /// Called when the phone turned out to be slow. Never overrules the user.
+  void simplify() {
+    if (!simpleDecided) setSimple(true);
+  }
+
   void setInLeague(bool on) {
     _save(() => inLeague = on, 'in_league', on ? '1' : '0');
     syncNow();
@@ -140,19 +171,21 @@ class Store extends ChangeNotifier {
   /// No daily limit while there is no way to buy Premium.
   bool get unlimited => shop.premium || !shop.available;
 
-  List<int> get order {
-    final all = book.orderFor(exam);
-    return later.isEmpty ? all : [...all.where((id) => !later.contains(id)), ...all.where(later.contains)];
-  }
+  List<int> get order => _keep('order', () {
+        final all = book.orderFor(exam);
+        return List.unmodifiable(later.isEmpty ? all : [...all.where((id) => !later.contains(id)), ...all.where(later.contains)]);
+      });
 
   String? get missingDeck => exam.decks.where((d) => premiumDecks.containsKey(d) && !book.decks.containsKey(d)).firstOrNull;
   int get unseen => order.where((id) => !cards.containsKey(id)).length;
   Plan get plan => planFor(unseen: unseen, daysLeft: daysLeft, goal: goal, unlimited: unlimited);
 
-  int get doneToday => db.wordsOn(today).length;
+  int get doneToday => _keep('doneToday', () => db.wordsOn(today).length);
 
   /// Due cards first, oldest first; then new words within today's allowance.
-  List<int> queue({int? limit}) {
+  List<int> queue({int? limit}) => limit == null ? _keep('queue', () => List.unmodifiable(_queue())) : _queue(limit);
+
+  List<int> _queue([int? limit]) {
     final day = today, seen = db.wordsOn(day);
     final room = limit ?? max(0, goal - seen.length);
     final due = [for (final c in cards.values) if (!seen.contains(c.wordId) && dayOf(c.due) <= day && book.words.containsKey(c.wordId)) c]
@@ -240,7 +273,7 @@ class Store extends ChangeNotifier {
     notifyListeners();
   }
 
-  int get everyCheck => checkEvery(db.lastChecks(20));
+  int get everyCheck => _keep('everyCheck', () => checkEvery(db.lastChecks(20)));
 
   /// The quick check inside a round. A new word is asked by its meaning; one met before also by a synonym.
   Question check(Word w) => (cards.containsKey(w.id) && _random.nextBool() ? _ask.synonym(w) : null) ?? _ask.meaning(w);
@@ -290,7 +323,7 @@ class Store extends ChangeNotifier {
 
   // ---------- Numbers for the screens ----------
   int get totalXp => days.values.fold(0, (n, d) => n + d.xp);
-  int get currentStreak => streak({for (final e in days.entries) if (e.value.complete) e.key}, today);
+  int get currentStreak => _keep('streak', () => streak({for (final e in days.entries) if (e.value.complete) e.key}, today));
 
   /// The word of the day never needs a connection.
   Word get dailyWord {
@@ -299,7 +332,9 @@ class Store extends ChangeNotifier {
   }
 
   /// Weak word ids with how often they were missed.
-  Map<int, int> get weak {
+  Map<int, int> get weak => _keep('weak', _weak);
+
+  Map<int, int> _weak() {
     final out = {for (final e in db.misses(now().subtract(const Duration(days: 30))).entries) if (book.words.containsKey(e.key)) e.key: e.value};
     for (final c in cards.values) {
       if (c.difficulty >= 8 && c.lapses >= 3 && !c.lasting && book.words.containsKey(c.wordId)) out.putIfAbsent(c.wordId, () => c.lapses);
@@ -307,7 +342,9 @@ class Store extends ChangeNotifier {
     return out;
   }
 
-  ({int lasting, int growing, int fresh}) get treasury {
+  ({int lasting, int growing, int fresh}) get treasury => _keep('treasury', _treasury);
+
+  ({int lasting, int growing, int fresh}) _treasury() {
     var lasting = 0, growing = 0, fresh = 0;
     for (final id in order) {
       final c = cards[id];
@@ -320,13 +357,15 @@ class Store extends ChangeNotifier {
     return (lasting: lasting, growing: growing, fresh: fresh);
   }
 
-  ({int tomorrow, int threeDays, int week}) get upcoming {
+  ({int tomorrow, int threeDays, int week}) get upcoming => _keep('upcoming', _upcoming);
+
+  ({int tomorrow, int threeDays, int week}) _upcoming() {
     final t = today;
     int within(int n) => cards.values.where((c) => dayOf(c.due) <= t + n && book.words.containsKey(c.wordId)).length;
     return (tomorrow: within(1), threeDays: within(3), week: within(7));
   }
 
-  int get bestCombo => db.bestCombo();
+  int get bestCombo => _keep('bestCombo', db.bestCombo);
   int get studyDays => days.values.where((d) => d.words > 0).length;
 
   List<Badge> get badges {
@@ -356,7 +395,9 @@ class Store extends ChangeNotifier {
     return perWeek.values.any((n) => n == 7);
   }
 
-  int get longestStreak {
+  int get longestStreak => _keep('longestStreak', _longestStreak);
+
+  int _longestStreak() {
     final done = {for (final e in days.entries) if (e.value.complete) e.key};
     return done.fold(0, (best, d) => done.contains(d + 1) ? best : max(best, streak(done, d)));
   }

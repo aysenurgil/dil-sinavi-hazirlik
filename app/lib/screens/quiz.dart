@@ -75,7 +75,7 @@ class _QuizScreenState extends State<QuizScreen> {
   Widget _question(BuildContext context) {
     final ice = Ice.of(context), safe = MediaQuery.paddingOf(context), n = _answers.length, q = _all[n], w = q.word, picked = _picked, done = picked != null;
     final right = picked == q.right, short = MediaQuery.sizeOf(context).height < 720;
-    return Center(
+    return Sides(child: Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 600),
         child: Column(children: [
@@ -132,7 +132,7 @@ class _QuizScreenState extends State<QuizScreen> {
           ),
         ]),
       ),
-    );
+    ));
   }
 
   Widget _result(BuildContext context) {

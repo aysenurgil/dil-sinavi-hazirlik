@@ -2,9 +2,13 @@ import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 
+import 'parts.dart';
 import 'theme.dart';
 
-/// Every movement between screens, in one place. All of it stops when the phone asks for less motion.
+/// Every movement between screens, in one place. All of it stops when the
+/// phone asks for less motion or the simple look is on.
+
+bool calm(BuildContext c) => still(c) || Scope.of(c).simple;
 
 /// Swaps [child] when [index] changes: the new one slides in from the side it lies on, the old one
 /// leaves the other way. The background does not take part, so it never flickers.
@@ -29,10 +33,10 @@ class _SlideSwitchState extends State<SlideSwitch> {
 
   @override
   Widget build(BuildContext context) {
-    final key = ValueKey(widget.index), current = KeyedSubtree(key: key, child: widget.child);
+    final calmed = calm(context), key = ValueKey(widget.index), current = KeyedSubtree(key: key, child: widget.child);
     return AnimatedSwitcher(
-      duration: Duration(milliseconds: still(context) ? 0 : 340),
-      layoutBuilder: (now, before) => Stack(fit: StackFit.expand, children: [...before, ?now]),
+      duration: Duration(milliseconds: calmed ? 0 : 340),
+      layoutBuilder: (now, before) => Stack(fit: StackFit.expand, children: [if (!calmed) ...before, ?now]),
       transitionBuilder: (child, animation) {
         final entering = child.key == key;
         return IgnorePointer(
@@ -67,8 +71,8 @@ class Rise extends StatelessWidget {
   Widget build(BuildContext context) {
     final wait = min(order, 6) * 45, total = wait + 380, start = wait / total;
     return TweenAnimationBuilder<double>(
-      tween: Tween(begin: still(context) ? 1 : 0, end: 1),
-      duration: Duration(milliseconds: still(context) ? 0 : total),
+      tween: Tween(begin: calm(context) ? 1 : 0, end: 1),
+      duration: Duration(milliseconds: calm(context) ? 0 : total),
       builder: (_, t, inner) {
         final v = Interval(start, 1, curve: Curves.easeOutCubic).transform(t);
         return Opacity(opacity: v, child: Transform.translate(offset: Offset(0, 18 * (1 - v)), child: inner));
@@ -87,7 +91,7 @@ class FocusRoute<R> extends PageRouteBuilder<R> {
           transitionDuration: const Duration(milliseconds: 380),
           reverseTransitionDuration: const Duration(milliseconds: 260),
           transitionsBuilder: (context, animation, _, child) {
-            if (still(context)) return child;
+            if (calm(context)) return child;
             return AnimatedBuilder(
               animation: animation,
               builder: (_, inner) {
@@ -119,7 +123,7 @@ class _CelebrationState extends State<Celebration> with SingleTickerProviderStat
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
-    still(context) ? _c.value = 1 : _c.forward();
+    calm(context) ? _c.value = 1 : _c.forward();
   }
 
   @override

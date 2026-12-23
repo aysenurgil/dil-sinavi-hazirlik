@@ -14,6 +14,14 @@ class Db {
 
   final Database _db;
 
+  /// Grows with every write, so results worked out from the data can be kept until then.
+  int revision = 0;
+
+  void _write(String sql, [List<Object?> args = const []]) {
+    revision++;
+    _db.execute(sql, args);
+  }
+
   void _migrate() {
     final version = _db.userVersion;
     if (version < 1) {
@@ -54,19 +62,19 @@ class Db {
   Map<String, String> settings() => {for (final r in _db.select('select k, v from kv')) r['k'] as String: r['v'] as String};
 
   void set(String k, String? v) => v == null
-      ? _db.execute('delete from kv where k = ?', [k])
-      : _db.execute('insert into kv values (?, ?) on conflict (k) do update set v = excluded.v', [k, v]);
+      ? _write('delete from kv where k = ?', [k])
+      : _write('insert into kv values (?, ?) on conflict (k) do update set v = excluded.v', [k, v]);
 
   // ---------- Cards ----------
   Map<int, CardRow> cards() => {for (final r in _db.select('select * from cards')) r['word_id'] as int: CardRow.fromRow(r)};
 
-  void putCard(CardRow c, {bool dirty = true}) => _db.execute('''
+  void putCard(CardRow c, {bool dirty = true}) => _write('''
       insert into cards values (?,?,?,?,?,?,?,?,?,?) on conflict (word_id) do update set due = excluded.due, stability = excluded.stability,
         difficulty = excluded.difficulty, state = excluded.state, reps = excluded.reps, lapses = excluded.lapses,
         last_review = excluded.last_review, updated_at = excluded.updated_at, dirty = excluded.dirty''',
       [c.wordId, _ms(c.due), c.stability, c.difficulty, c.state, c.reps, c.lapses, _ms(c.lastReview), _ms(c.updatedAt), dirty ? 1 : 0]);
 
-  void deleteCard(int wordId) => _db.execute('delete from cards where word_id = ?', [wordId]);
+  void deleteCard(int wordId) => _write('delete from cards where word_id = ?', [wordId]);
 
   List<CardRow> dirtyCards(int limit) =>
       [for (final r in _db.select('select * from cards where dirty = 1 order by updated_at limit ?', [limit])) CardRow.fromRow(r)];
@@ -74,17 +82,17 @@ class Db {
   /// Only clears cards that did not change while the upload was running.
   void cleanCards(List<CardRow> sent) {
     for (final c in sent) {
-      _db.execute('update cards set dirty = 0 where word_id = ? and updated_at = ?', [c.wordId, _ms(c.updatedAt)]);
+      _write('update cards set dirty = 0 where word_id = ? and updated_at = ?', [c.wordId, _ms(c.updatedAt)]);
     }
   }
 
   // ---------- Reviews ----------
-  void addEvent(EventRow e) => _db.execute('insert into events (id, word_id, rating, kind, at, day, xp, combo) values (?,?,?,?,?,?,?,?)',
+  void addEvent(EventRow e) => _write('insert into events (id, word_id, rating, kind, at, day, xp, combo) values (?,?,?,?,?,?,?,?)',
       [e.id, e.wordId, e.rating, e.kind, _ms(e.at), e.day, e.xp, e.combo]);
 
   /// Returns false when the event has already reached the server.
   bool removeEvent(String id) {
-    _db.execute('delete from events where id = ? and synced = 0', [id]);
+    _write('delete from events where id = ? and synced = 0', [id]);
     return _db.updatedRows == 1;
   }
 
@@ -108,9 +116,9 @@ class Db {
 
   /// Words missed at least three times since [since] and not yet answered right three times in a row.
   Map<int, int> misses(DateTime since) => {
-        for (final r in _db.select('''select word_id, count(*) n from events e where rating < 3 and at >= ?
-          and (select count(*) from events k where k.word_id = e.word_id and k.rating >= 3 and k.at > (select max(at) from events m where m.word_id = e.word_id and m.rating < 3)) < 3
-          group by word_id having count(*) >= 3 order by n desc, word_id''', [_ms(since)]))
+        for (final r in _db.select('''select word_id, n from
+            (select word_id, count(*) n, max(at) last from events where rating < 3 and at >= ? group by word_id having count(*) >= 3) m
+          where (select count(*) from events k where k.word_id = m.word_id and k.at > m.last) < 3 order by n desc, word_id''', [_ms(since)]))
           r['word_id'] as int: r['n'] as int
       };
 
@@ -122,7 +130,7 @@ class Db {
 
   void markSynced(Iterable<String> ids) {
     for (final id in ids) {
-      _db.execute('update events set synced = 1 where id = ?', [id]);
+      _write('update events set synced = 1 where id = ?', [id]);
     }
   }
 
@@ -132,29 +140,29 @@ class Db {
           r['day'] as int: DayRow(r['words'] as int, r['xp'] as int, (r['complete'] as int) == 1)
       };
 
-  void putDay(int day, DayRow d) => _db.execute(
+  void putDay(int day, DayRow d) => _write(
       'insert into days values (?,?,?,?) on conflict (day) do update set words = excluded.words, xp = excluded.xp, complete = excluded.complete',
       [day, d.words, d.xp, d.complete ? 1 : 0]);
 
   // ---------- Favourites ----------
   Set<int> favourites() => {for (final r in _db.select('select word_id from favs where on_ = 1')) r['word_id'] as int};
 
-  void setFavourite(int wordId, bool on, {bool dirty = true}) => _db.execute(
+  void setFavourite(int wordId, bool on, {bool dirty = true}) => _write(
       'insert into favs values (?,?,?) on conflict (word_id) do update set on_ = excluded.on_, dirty = excluded.dirty', [wordId, on ? 1 : 0, dirty ? 1 : 0]);
 
   Map<int, bool> dirtyFavourites() => {for (final r in _db.select('select word_id, on_ from favs where dirty = 1')) r['word_id'] as int: r['on_'] == 1};
 
   void cleanFavourites(Map<int, bool> sent) {
     for (final e in sent.entries) {
-      _db.execute('update favs set dirty = 0 where word_id = ? and on_ = ?', [e.key, e.value ? 1 : 0]);
+      _write('update favs set dirty = 0 where word_id = ? and on_ = ?', [e.key, e.value ? 1 : 0]);
     }
   }
 
   // ---------- Account ----------
   /// The same progress belongs to a new account: send everything again.
-  void markAllDirty() => _db.execute('update cards set dirty = 1; update favs set dirty = 1; update events set synced = 0;');
+  void markAllDirty() => _write('update cards set dirty = 1; update favs set dirty = 1; update events set synced = 0;');
 
-  void eraseProgress() => _db.execute('delete from cards; delete from events; delete from favs; delete from days;');
+  void eraseProgress() => _write('delete from cards; delete from events; delete from favs; delete from days;');
 
   /// Replaces all progress and the given settings in one step: either everything or nothing.
   void restore({required Map<String, String?> settings, required List<CardRow> cards, required List<EventRow> events, required Set<int> favourites, required Map<int, DayRow> days}) =>
