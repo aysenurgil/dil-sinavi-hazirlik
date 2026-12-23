@@ -307,23 +307,25 @@ Toplanmaz: konum, rehber, reklam kimliği, gerçek ad, sağlık verisi. YÖKDİL
 
 Kontrol tarihi 23 Aralık 2026. Şartlar değişir; başvurudan hemen önce yeniden bakılacak. Hiçbir plan onayı garanti edemez, karar mağazalarındır.
 
+(S) işaretliler sunucu fazında gerekir.
+
 ### Apple App Store
 
 - [ ] Geliştirici üyeliği, yıllık 99 USD ([kaynak](https://developer.apple.com/programs/whats-included/))
 - [ ] Xcode 26 veya üstü ve iOS 26 SDK; en düşük hedef iOS 13 ([kaynak](https://developer.apple.com/news/upcoming-requirements/)). Biz iPhone Duo için Xcode 27.1 kullanacağız
 - [x] Üçüncü taraf girişi yok, yalnız e-posta kodu planlı; bu yüzden Apple ile Giriş zorunluluğu (4.8) doğmaz
-- [ ] Hesap gerektirmeyen özellikler girişsiz çalışır; hesap uygulama içinden silinir (5.1.1)
-- [ ] İnceleme için demo hesabı, açık sunucu, görünür ve çalışan abonelikler (2.1)
+- [x] Hesap gerektirmeyen özellikler girişsiz çalışır (5.1.1). (S) Hesap uygulama içinden silinir
+- [ ] (S) İnceleme için demo hesabı, açık sunucu, görünür ve çalışan abonelikler (2.1)
 - [ ] Ad en çok 30 karakter; ekran görüntüleri uygulamayı kullanımda gösterir, kişiler kurgusaldır (2.3)
-- [ ] Dijital içerik yalnız uygulama içi satın almayla açılır (3.1.1)
-- [ ] Satın alma ekranında: ad, süre, içerik, tam yenileme fiyatı, geri yükleme, koşullar ve gizlilik bağlantısı ([kaynak](https://developer.apple.com/app-store/subscriptions/))
-- [ ] Ücretsiz deneme varsa süresi ve sonrasında alınacak tutar
-- [ ] Pazarlama bildirimi için ayrı izin ve kolay kapatma
+- [ ] (S) Dijital içerik yalnız uygulama içi satın almayla açılır (3.1.1)
+- [ ] (S) Satın alma ekranında: ad, süre, içerik, tam yenileme fiyatı, geri yükleme, koşullar ve gizlilik bağlantısı ([kaynak](https://developer.apple.com/app-store/subscriptions/))
+- [ ] (S) Ücretsiz deneme varsa süresi ve sonrasında alınacak tutar
+- [x] Pazarlama bildirimi yok; yalnız kullanıcının açtığı günlük hatırlatma
 - [x] Kullanıcı başkasına görünen hiçbir metin yazamaz; takma ad üretilir
-- [ ] Verinin gittiği üçüncü taraflar açıklanır, yapay zekâ dahil (5.1.2)
+- [ ] (S) Verinin gittiği üçüncü taraflar açıklanır (5.1.2). Bugün veri hiçbir yere gitmez
 - [ ] Apple'la ilişkili izlenimi verilmez; tasarım Apple uygulamasını taklit etmez (5.2). **"Apple yapmış gibi" kalite hedefidir, pazarlama metninde geçmez**
-- [ ] ÖSYM, IELTS, TOEFL ve PTE markaları onaylı veya ortak gibi gösterilmez; "bağımsızdır" notu eklenir
-- [ ] Gizlilik bildirimi ve SDK imzaları: Flutter, Firebase, Google Sign-In dahil ([kaynak](https://developer.apple.com/support/third-party-SDK-requirements/))
+- [x] ÖSYM, IELTS, TOEFL ve PTE markaları onaylı veya ortak gibi gösterilmez; "bağımsızdır" notu eklenir
+- [ ] Gizlilik bildirimi yazıldı; paketlerin kendi bildirimleri arşivde kontrol edilecek ([kaynak](https://developer.apple.com/support/third-party-SDK-requirements/))
 - [ ] App Privacy yanıtları gerçek veriyle aynı
 - [ ] Yaş anketi yeni sürümüyle doldurulur
 - [ ] Ekran görüntüleri ([kaynak](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)): iPhone 1206 x 2622; iPad 13 inç 2064 x 2752; iPhone Duo dış 1398 x 2034, iç 2007 x 2853. Duo görüntüleri iOS 27.1 SDK'sıyla derlenen uygulamalarda Nisan 2027'den itibaren zorunlu görünüyor
@@ -332,11 +334,11 @@ Kontrol tarihi 23 Aralık 2026. Şartlar değişir; başvurudan hemen önce yeni
 
 - [ ] Geliştirici hesabı, tek sefer 25 USD, 18 yaş üstü ([kaynak](https://support.google.com/googleplay/android-developer/answer/6112435))
 - [ ] Kişisel hesapta kapalı test: **en az 12 kişi, kesintisiz 14 gün**; ardından üretim başvurusu, inceleme genelde 7 gün veya daha kısa ([kaynak](https://support.google.com/googleplay/android-developer/answer/14151465))
-- [ ] Hedef API 36 ([kaynak](https://support.google.com/googleplay/android-developer/answer/11926878))
+- [x] Hedef API 36 ([kaynak](https://support.google.com/googleplay/android-developer/answer/11926878))
 - [ ] 16 KB bellek sayfası desteği; 1 Şubat 2027'den sonra desteklemeyen güncelleme yayınlanamaz ([kaynak](https://developer.android.com/guide/practices/page-sizes))
-- [ ] Hesap silme: uygulama içi yol **ve** web bağlantısı ([kaynak](https://support.google.com/googleplay/android-developer/answer/13327111))
+- [ ] (S) Hesap silme: uygulama içi yol **ve** web bağlantısı ([kaynak](https://support.google.com/googleplay/android-developer/answer/13327111))
 - [ ] Data safety formu, SDK'ların topladığı veri dahil; gizlilik politikası bağlantısı ([kaynak](https://support.google.com/googleplay/android-developer/answer/10787469))
-- [ ] Abonelik: dönem, otomatik yenileme, toplam fiyat, uygulamanın aboneliksiz kullanılabildiği, kolay iptal, kapatma düğmesi ([kaynak](https://support.google.com/googleplay/android-developer/answer/9900533)). Yıllık planda yalnız aylık karşılık göstermek ihlal sayılır
+- [ ] (S) Abonelik: dönem, otomatik yenileme, toplam fiyat, uygulamanın aboneliksiz kullanılabildiği, kolay iptal, kapatma düğmesi ([kaynak](https://support.google.com/googleplay/android-developer/answer/9900533)). Yıllık planda yalnız aylık karşılık göstermek ihlal sayılır
 - [ ] Hedef kitle beyanı: 18+ ([kaynak](https://support.google.com/googleplay/android-developer/answer/9893335))
 - [ ] İçerik derecelendirme anketi ve giriş bilgisi
 - [ ] Görseller ([kaynak](https://support.google.com/googleplay/android-developer/answer/9866151)): simge 512 x 512; öne çıkan görsel 1024 x 500; telefon 2-8; katlanır 3-8 (iç ekran 1:1 ve 4:3, dış ekran dikey); kısa açıklama 80 karakter

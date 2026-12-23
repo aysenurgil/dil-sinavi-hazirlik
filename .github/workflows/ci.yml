@@ -28,6 +28,8 @@ jobs:
         run: npm ci && npm test
       - name: Design source
         run: python3 design/build.py && node design/check.js
+      - name: Store icon has no alpha channel
+        run: python3 -c "import sys; b=open('app/ios/Runner/Assets.xcassets/AppIcon.appiconset/AppIcon.png','rb').read(26); sys.exit(b[25] != 2)"
       - name: No secrets in the code
         run: |
           ! grep -rnIE 'sb_secret_|service_role.{0,20}eyJ|-----BEGIN [A-Z ]*PRIVATE KEY|sk_live_|AKIA[0-9A-Z]{16}' --exclude-dir=.git --exclude-dir=node_modules --exclude=ci.yml .
