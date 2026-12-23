@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only study progress is backed up. Sign-in tokens never leave the phone. -->
+<full-backup-content>
+    <include domain="file" path="progress.db"/>
+    <include domain="file" path="progress.db-wal"/>
+</full-backup-content>

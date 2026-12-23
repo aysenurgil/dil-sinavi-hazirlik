@@ -1,0 +1,503 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-23T18:10:00Z"
+ },
+ "title": "Kelime uygulaması iOS ve Android tasarımı",
+ "launch": {
+  "view": "canvas",
+  "page": "mock"
+ },
+ "pages": [
+  {
+   "id": "mock",
+   "name": "Mockup"
+  },
+  {
+   "id": "tel",
+   "name": "Telefon"
+  },
+  {
+   "id": "fold",
+   "name": "Katlanır"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "iOS · Ana sayfa",
+   "is_interactive": true,
+   "radius": 44,
+   "page": "tel"
+  },
+  "iOSBaslangic.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "iOS · Başlangıç",
+   "is_interactive": true,
+   "radius": 44,
+   "page": "tel"
+  },
+  "iOSKart.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "iOS · Kart, ön yüz",
+   "is_interactive": true,
+   "radius": 44,
+   "page": "tel"
+  },
+  "iOSKartArka.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "iOS · Kart, arka yüz",
+   "is_interactive": true,
+   "radius": 44,
+   "page": "tel"
+  },
+  "iOSTurSonu.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "iOS · Tur sonu",
+   "is_interactive": true,
+   "radius": 44,
+   "page": "tel"
+  },
+  "iOSIstatistik.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "iOS · İstatistik",
+   "is_interactive": true,
+   "radius": 44,
+   "page": "tel"
+  },
+  "iOSLig.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "iOS · Lig",
+   "is_interactive": true,
+   "radius": 44,
+   "page": "tel"
+  },
+  "iOSProfil.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "iOS · Profil",
+   "is_interactive": true,
+   "radius": 44,
+   "page": "tel"
+  },
+  "KoyuHome.dc.html": {
+   "x": 0,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "iOS, koyu · Ana sayfa",
+   "is_interactive": true,
+   "radius": 44,
+   "page": "tel"
+  },
+  "KoyuKart.dc.html": {
+   "x": 470,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "iOS, koyu · Kart, ön yüz",
+   "is_interactive": true,
+   "radius": 44,
+   "page": "tel"
+  },
+  "KoyuKartArka.dc.html": {
+   "x": 940,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "iOS, koyu · Kart, arka yüz",
+   "is_interactive": true,
+   "radius": 44,
+   "page": "tel"
+  },
+  "KoyuTurSonu.dc.html": {
+   "x": 1410,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "iOS, koyu · Tur sonu",
+   "is_interactive": true,
+   "radius": 44,
+   "page": "tel"
+  },
+  "KoyuIstatistik.dc.html": {
+   "x": 1880,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "iOS, koyu · İstatistik",
+   "is_interactive": true,
+   "radius": 44,
+   "page": "tel"
+  },
+  "KoyuLig.dc.html": {
+   "x": 2350,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "iOS, koyu · Lig",
+   "is_interactive": true,
+   "radius": 44,
+   "page": "tel"
+  },
+  "AndroidHome.dc.html": {
+   "x": 0,
+   "y": 2528,
+   "w": 412,
+   "h": 892,
+   "title": "Android · Ana sayfa",
+   "is_interactive": true,
+   "radius": 32,
+   "page": "tel"
+  },
+  "AndroidBaslangic.dc.html": {
+   "x": 492,
+   "y": 2528,
+   "w": 412,
+   "h": 892,
+   "title": "Android · Başlangıç",
+   "is_interactive": true,
+   "radius": 32,
+   "page": "tel"
+  },
+  "AndroidKart.dc.html": {
+   "x": 984,
+   "y": 2528,
+   "w": 412,
+   "h": 892,
+   "title": "Android · Kart, ön yüz",
+   "is_interactive": true,
+   "radius": 32,
+   "page": "tel"
+  },
+  "AndroidKartArka.dc.html": {
+   "x": 1476,
+   "y": 2528,
+   "w": 412,
+   "h": 892,
+   "title": "Android · Kart, arka yüz",
+   "is_interactive": true,
+   "radius": 32,
+   "page": "tel"
+  },
+  "AndroidTurSonu.dc.html": {
+   "x": 1968,
+   "y": 2528,
+   "w": 412,
+   "h": 892,
+   "title": "Android · Tur sonu",
+   "is_interactive": true,
+   "radius": 32,
+   "page": "tel"
+  },
+  "AndroidIstatistik.dc.html": {
+   "x": 2460,
+   "y": 2528,
+   "w": 412,
+   "h": 892,
+   "title": "Android · İstatistik",
+   "is_interactive": true,
+   "radius": 32,
+   "page": "tel"
+  },
+  "AndroidLig.dc.html": {
+   "x": 2952,
+   "y": 2528,
+   "w": 412,
+   "h": 892,
+   "title": "Android · Lig",
+   "is_interactive": true,
+   "radius": 32,
+   "page": "tel"
+  },
+  "AndroidProfil.dc.html": {
+   "x": 3444,
+   "y": 2528,
+   "w": 412,
+   "h": 892,
+   "title": "Android · Profil",
+   "is_interactive": true,
+   "radius": 32,
+   "page": "tel"
+  },
+  "DuoDisHome.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 466,
+   "h": 678,
+   "title": "iPhone Duo, kapalı · Ana sayfa",
+   "is_interactive": true,
+   "radius": 44,
+   "page": "fold"
+  },
+  "DuoDisKart.dc.html": {
+   "x": 546,
+   "y": 0,
+   "w": 466,
+   "h": 678,
+   "title": "iPhone Duo, kapalı · Kart, ön yüz",
+   "is_interactive": true,
+   "radius": 44,
+   "page": "fold"
+  },
+  "DuoIcHome.dc.html": {
+   "x": 0,
+   "y": 1098,
+   "w": 951,
+   "h": 669,
+   "title": "iPhone Duo, açık · Ana sayfa",
+   "is_interactive": true,
+   "radius": 44,
+   "page": "fold"
+  },
+  "DuoIcKartArka.dc.html": {
+   "x": 1031,
+   "y": 1098,
+   "w": 951,
+   "h": 669,
+   "title": "iPhone Duo, açık · Kart, arka yüz",
+   "is_interactive": true,
+   "radius": 44,
+   "page": "fold"
+  },
+  "DuoIcIstatistik.dc.html": {
+   "x": 2062,
+   "y": 1098,
+   "w": 951,
+   "h": 669,
+   "title": "iPhone Duo, açık · İstatistik",
+   "is_interactive": true,
+   "radius": 44,
+   "page": "fold"
+  },
+  "DuoIcLig.dc.html": {
+   "x": 3093,
+   "y": 1098,
+   "w": 951,
+   "h": 669,
+   "title": "iPhone Duo, açık · Lig",
+   "is_interactive": true,
+   "radius": 44,
+   "page": "fold"
+  },
+  "DuoIcTurSonu.dc.html": {
+   "x": 4124,
+   "y": 1098,
+   "w": 951,
+   "h": 669,
+   "title": "iPhone Duo, açık · Tur sonu",
+   "is_interactive": true,
+   "radius": 44,
+   "page": "fold"
+  },
+  "FoldDisHome.dc.html": {
+   "x": 0,
+   "y": 2187,
+   "w": 475,
+   "h": 751,
+   "title": "Galaxy Z Fold, kapalı · Ana sayfa",
+   "is_interactive": true,
+   "radius": 28,
+   "page": "fold"
+  },
+  "FoldDisKart.dc.html": {
+   "x": 555,
+   "y": 2187,
+   "w": 475,
+   "h": 751,
+   "title": "Galaxy Z Fold, kapalı · Kart, ön yüz",
+   "is_interactive": true,
+   "radius": 28,
+   "page": "fold"
+  },
+  "FoldIcHome.dc.html": {
+   "x": 0,
+   "y": 3358,
+   "w": 932,
+   "h": 704,
+   "title": "Galaxy Z Fold, açık · Ana sayfa",
+   "is_interactive": true,
+   "radius": 28,
+   "page": "fold"
+  },
+  "FoldIcKartArka.dc.html": {
+   "x": 1012,
+   "y": 3358,
+   "w": 932,
+   "h": 704,
+   "title": "Galaxy Z Fold, açık · Kart, arka yüz",
+   "is_interactive": true,
+   "radius": 28,
+   "page": "fold"
+  },
+  "FoldIcIstatistik.dc.html": {
+   "x": 2024,
+   "y": 3358,
+   "w": 932,
+   "h": 704,
+   "title": "Galaxy Z Fold, açık · İstatistik",
+   "is_interactive": true,
+   "radius": 28,
+   "page": "fold"
+  },
+  "FoldIcLig.dc.html": {
+   "x": 3036,
+   "y": 3358,
+   "w": 932,
+   "h": 704,
+   "title": "Galaxy Z Fold, açık · Lig",
+   "is_interactive": true,
+   "radius": 28,
+   "page": "fold"
+  },
+  "FoldIcTurSonu.dc.html": {
+   "x": 4048,
+   "y": 3358,
+   "w": 932,
+   "h": 704,
+   "title": "Galaxy Z Fold, açık · Tur sonu",
+   "is_interactive": true,
+   "radius": 28,
+   "page": "fold"
+  },
+  "Mockup.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 2760,
+   "h": 1270,
+   "title": "Mockup · telefon",
+   "page": "mock"
+  },
+  "MockupKatlanir.dc.html": {
+   "x": 0,
+   "y": 1390,
+   "w": 2760,
+   "h": 1130,
+   "title": "Mockup · katlanır",
+   "page": "mock"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "iOSBaslangic.dc.html",
+  "iOSKart.dc.html",
+  "iOSKartArka.dc.html",
+  "iOSTurSonu.dc.html",
+  "iOSIstatistik.dc.html",
+  "iOSLig.dc.html",
+  "iOSProfil.dc.html",
+  "KoyuHome.dc.html",
+  "KoyuKart.dc.html",
+  "KoyuKartArka.dc.html",
+  "KoyuTurSonu.dc.html",
+  "KoyuIstatistik.dc.html",
+  "KoyuLig.dc.html",
+  "AndroidHome.dc.html",
+  "AndroidBaslangic.dc.html",
+  "AndroidKart.dc.html",
+  "AndroidKartArka.dc.html",
+  "AndroidTurSonu.dc.html",
+  "AndroidIstatistik.dc.html",
+  "AndroidLig.dc.html",
+  "AndroidProfil.dc.html",
+  "DuoDisHome.dc.html",
+  "DuoDisKart.dc.html",
+  "DuoIcHome.dc.html",
+  "DuoIcKartArka.dc.html",
+  "DuoIcIstatistik.dc.html",
+  "DuoIcLig.dc.html",
+  "DuoIcTurSonu.dc.html",
+  "FoldDisHome.dc.html",
+  "FoldDisKart.dc.html",
+  "FoldIcHome.dc.html",
+  "FoldIcKartArka.dc.html",
+  "FoldIcIstatistik.dc.html",
+  "FoldIcLig.dc.html",
+  "FoldIcTurSonu.dc.html",
+  "Mockup.dc.html",
+  "MockupKatlanir.dc.html"
+ ],
+ "notes": {
+  "t-iOS": {
+   "x": 0,
+   "y": -240,
+   "text": "iOS",
+   "kind": "title1",
+   "maxW": 3680,
+   "page": "tel"
+  },
+  "t-Koyu": {
+   "x": 0,
+   "y": 1024,
+   "text": "iOS, koyu",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "tel"
+  },
+  "t-Android": {
+   "x": 0,
+   "y": 2288,
+   "text": "Android",
+   "kind": "title1",
+   "maxW": 3856,
+   "page": "tel"
+  },
+  "t-DuoDis": {
+   "x": 0,
+   "y": -240,
+   "text": "iPhone Duo, kapalı",
+   "kind": "title1",
+   "maxW": 1012,
+   "page": "fold"
+  },
+  "t-DuoIc": {
+   "x": 0,
+   "y": 858,
+   "text": "iPhone Duo, açık",
+   "kind": "title1",
+   "maxW": 5075,
+   "page": "fold"
+  },
+  "t-FoldDis": {
+   "x": 0,
+   "y": 1947,
+   "text": "Galaxy Z Fold, kapalı",
+   "kind": "title1",
+   "maxW": 1030,
+   "page": "fold"
+  },
+  "t-FoldIc": {
+   "x": 0,
+   "y": 3118,
+   "text": "Galaxy Z Fold, açık",
+   "kind": "title1",
+   "maxW": 4980,
+   "page": "fold"
+  }
+ },
+ "designSystems": []
+}

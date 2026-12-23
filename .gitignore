@@ -1,0 +1,17 @@
+.DS_Store
+.claude/
+.idea/
+*.iml
+node_modules/
+__pycache__/
+.env*
+/site/
+# Paid word sets stay out of the public repository.
+/content/premium/
+# Signing material.
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+key.properties

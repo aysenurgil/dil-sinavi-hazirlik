@@ -1,0 +1,1 @@
+{ "private": true, "scripts": { "test": "node rls.test.mjs && node --experimental-strip-types webhook.test.mjs" }, "devDependencies": { "@electric-sql/pglite": "*" } }
