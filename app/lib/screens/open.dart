@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
 import 'package:flutter/widgets.dart';
 
 import '../logic/session.dart';
+import '../ui/motion.dart';
 import '../ui/parts.dart';
 import '../ui/theme.dart';
 import 'exam.dart';
@@ -20,6 +21,8 @@ enum WordFilter {
 
 Future<void> push(BuildContext c, Widget page) => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => page));
 
+Future<void> pushFocus(BuildContext c, Widget page) => Navigator.of(c).push(FocusRoute<void>(page));
+
 void openExam(BuildContext c) => push(c, const ExamPage());
 void openPaywall(BuildContext c) => push(c, const PaywallPage());
 void openWords(BuildContext c, WordFilter f) => push(c, WordsPage(filter: f));
@@ -33,11 +36,11 @@ void openRound(BuildContext c, {List<int>? only}) {
     push(c, const NothingLeftPage());
     return;
   }
-  push(c, RoundScreen(session: Session(s, ids, trackGoal: only == null && today.isNotEmpty)));
+  pushFocus(c, RoundScreen(session: Session(s, ids, trackGoal: only == null && today.isNotEmpty)));
 }
 
-void openPractice(BuildContext c) => push(c, QuizScreen.practice(Scope.read(c)));
-void openPlacement(BuildContext c) => push(c, QuizScreen.placement(Scope.read(c)));
+void openPractice(BuildContext c) => pushFocus(c, QuizScreen.practice(Scope.read(c)));
+void openPlacement(BuildContext c) => pushFocus(c, QuizScreen.placement(Scope.read(c)));
 
 class NothingLeftPage extends StatelessWidget {
   const NothingLeftPage({super.key});

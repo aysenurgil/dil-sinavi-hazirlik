@@ -144,13 +144,17 @@ Cam üstüne cam konmaz. Aynı anda en fazla 3 gerçek cam yüzey. "Saydamlığ�
 | Olay | Süre | Not |
 |---|---|---|
 | Düğme basışı | 120 ms | Yay, ölçek 0,95 |
-| Kart çevirme | 450 ms | Işık yansıması parmağı izler |
-| Kart fırlatma | 280 ms | Hız parmaktan devralınır |
-| Menü merceği | 450 ms | Yay |
+| Menüler arası geçiş | 340 ms | Yeni ekran bulunduğu yönden kayar; telefonda yatay, katlanırda dikey. Zemin sabit kalır |
+| Kartların belirmesi | 380 ms | Sırayla, 45 ms arayla yükselir |
+| Tur ve prova açılışı | 380 ms | Alttan büyüyerek gelir; kart kaydırmayla çakışmaz |
+| Soru değişimi | 340 ms | Yana kayar |
+| Kart çevirme | 420 ms | |
+| Kart fırlatma | 260 ms | |
+| Menü merceği | 420 ms | Yay; seçili simge hafif büyür |
 | Kombo | 400 ms | Yalnız 3, 5 ve 10'da titreşim |
-| Kutlama | En çok 2,5 sn | Dokununca geçilir |
+| Kutlama | 2,6 sn | Hedef tamamlanınca veya provada tam puanda buz kristalleri; düğmeleri engellemez |
 
-"Hareketi Azalt" açıkken yerini 150 ms solma alır; zemin hareketi durur.
+"Hareketi Azalt" açıkken bu hareketlerin hepsi kapanır. Kod: `app/lib/ui/motion.dart`.
 
 **Titreşim ve ses:** Eşik geçilince hafif, doğruda başarı, yanlışta yumuşak. İlk sürümde ses efekti yok, yalnız kelime telaffuzu var.
 
@@ -243,7 +247,7 @@ Hedefler yayın engelidir; yayın derlemesinde ve gerçek cihazda ölçülür.
 - Buz zemini tek resim olarak bir kez çizilir, canlı bulanıklık uygulanmaz. Zemin hareket etmez.
 - Sürüklemede yalnız kartın dönüşümü güncellenir, ekran yeniden kurulmaz.
 - Aynı anda en çok bir gerçek kart ve arkasında bir boş yüzey çizilir.
-- Animasyonda `Opacity` ve gereksiz `saveLayer` yok. Köşeler kırpma yerine kenarlıkla yuvarlanır.
+- Kart sürüklenirken `Opacity` ve `saveLayer` yok; ekran geçişleri kısa süre solma kullanır, gerçek cihazda ölçülecek. Köşeler kırpma yerine kenarlıkla yuvarlanır.
 - Sistemde yüksek kontrast açıksa cam düz yüzeye döner. Yavaş cihaz için otomatik geçiş, gerçek cihaz ölçümü gerektirirse eklenecek.
 - Büyük veri okuma ve JSON çözme ayrı isolate'te.
 - Veritabanı: `due`, `received_at` ve lig sıralaması indeksli. Sorgu hedefi p95 100 ms altı. Yayından önce k6 yük testi.

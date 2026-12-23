@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../logic/store.dart';
+import 'motion.dart';
 import 'theme.dart';
 
 /// Gives every screen the store and rebuilds it when the store changes.
@@ -462,7 +463,7 @@ class Panes extends StatelessWidget {
               child: Center(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: 600, minHeight: centered ? max(0, box.maxHeight - safe.top - 32) : 0),
-                  child: Column(mainAxisAlignment: centered ? MainAxisAlignment.center : MainAxisAlignment.start, crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 18, children: body),
+                  child: Column(mainAxisAlignment: centered ? MainAxisAlignment.center : MainAxisAlignment.start, crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 18, children: [for (final (i, c) in body.indexed) Rise(i, child: c)]),
                 ),
               ),
             ),
@@ -480,7 +481,7 @@ class Panes extends StatelessWidget {
                 padding: EdgeInsets.only(top: safe.top + 24, bottom: safe.bottom + 24),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: centered ? max(0, box.maxHeight - safe.vertical - 48) : 0),
-                  child: Column(mainAxisAlignment: centered ? MainAxisAlignment.center : MainAxisAlignment.start, crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 18, children: kids),
+                  child: Column(mainAxisAlignment: centered ? MainAxisAlignment.center : MainAxisAlignment.start, crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 18, children: [for (final (i, c) in kids.indexed) Rise(i, child: c)]),
                 ),
               ),
             ),

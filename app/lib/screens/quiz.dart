@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import '../logic/questions.dart';
 import '../logic/session.dart' show Answer;
 import '../logic/store.dart';
+import '../ui/motion.dart';
 import '../ui/parts.dart';
 import '../ui/theme.dart';
 import 'open.dart';
@@ -60,12 +61,13 @@ class _QuizScreenState extends State<QuizScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final ice = Ice.of(context);
+    final ice = Ice.of(context), finished = _answers.length == _all.length;
     return ColoredBox(
       color: ice.bg,
       child: Stack(children: [
         const Positioned.fill(child: IceBackground()),
-        Positioned.fill(child: _answers.length == _all.length ? _result(context) : _question(context)),
+        if (!_testing && finished && _answers.every((a) => a.known)) const Positioned.fill(child: Celebration()),
+        Positioned.fill(child: SlideSwitch(index: finished ? 1 : 0, axis: Axis.vertical, child: finished ? _result(context) : _question(context))),
       ]),
     );
   }
@@ -86,8 +88,7 @@ class _QuizScreenState extends State<QuizScreen> {
             ]),
           ),
           Expanded(
-            child: SingleChildScrollView(
-              key: ValueKey(n),
+            child: SlideSwitch(index: n, child: SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(20, short ? 18 : 40, 20, 18),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 18, children: [
                 Frost(
@@ -116,7 +117,7 @@ class _QuizScreenState extends State<QuizScreen> {
                     ),
                   ),
               ]),
-            ),
+            )),
           ),
           Padding(
             padding: EdgeInsets.fromLTRB(20, 0, 20, safe.bottom + 16),

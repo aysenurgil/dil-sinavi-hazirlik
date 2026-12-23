@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:flutter/widgets.dart';
 
+import '../ui/motion.dart';
 import '../ui/parts.dart';
 import '../ui/theme.dart';
 import 'home.dart';
@@ -75,7 +76,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           height: 54,
           width: double.infinity,
           child: Column(mainAxisAlignment: MainAxisAlignment.center, spacing: 2, children: [
-            Icon(icon, size: 24, color: on ? ice.tint : ice.ink),
+            AnimatedScale(scale: on && !still(context) ? 1.12 : 1, duration: const Duration(milliseconds: 420), curve: Curves.easeOutBack, child: Icon(icon, size: 24, color: on ? ice.tint : ice.ink)),
             FittedBox(child: Text(label, textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.35), style: TextStyle(fontSize: 11, height: 1.2, fontWeight: FontWeight.w600, color: on ? ice.tint : ice.ink))),
           ]),
         ),
@@ -126,7 +127,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       color: ice.bg,
       child: Stack(children: [
         const Positioned.fill(child: IceBackground()),
-        Positioned.fill(child: KeyedSubtree(key: ValueKey(_tab), child: screen)),
+        Positioned.fill(child: SlideSwitch(index: _tab, axis: wide ? Axis.vertical : Axis.horizontal, child: screen)),
         nav,
       ]),
     );

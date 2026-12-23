@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import '../data/words.dart';
 import '../logic/rules.dart';
 import '../logic/session.dart';
+import '../ui/motion.dart';
 import '../ui/parts.dart';
 import '../ui/theme.dart';
 import 'open.dart';
@@ -80,12 +81,17 @@ class _RoundScreenState extends State<RoundScreen> {
   @override
   Widget build(BuildContext context) {
     final ice = Ice.of(context);
-    if (s.finished) return DoneScreen(session: s);
     return ColoredBox(
       color: ice.bg,
       child: Stack(children: [
         const Positioned.fill(child: IceBackground()),
-        Positioned.fill(child: isWide(context) ? _wide(context) : _narrow(context)),
+        Positioned.fill(
+          child: SlideSwitch(
+            index: s.finished ? 1 : 0,
+            axis: Axis.vertical,
+            child: s.finished ? DoneScreen(session: s) : isWide(context) ? _wide(context) : _narrow(context),
+          ),
+        ),
         if (s.checking) Positioned.fill(child: QuickCheck(session: s)),
       ]),
     );
@@ -500,7 +506,9 @@ class _QuickCheckState extends State<QuickCheck> {
 
   @override
   Widget build(BuildContext context) {
-    final s = widget.session, q = s.question!, w = q.word, ice = Ice.of(context), picked = s.picked, wrong = picked != null && picked != q.right;
+    final s = widget.session, q = s.question;
+    if (q == null) return const SizedBox();
+    final w = q.word, ice = Ice.of(context), picked = s.picked, wrong = picked != null && picked != q.right;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: still(context) ? 1 : 0, end: 1),
       duration: Duration(milliseconds: still(context) ? 0 : 350),
@@ -586,47 +594,44 @@ class DoneScreen extends StatelessWidget {
       if (complete && streak > 0) 'Serin $streak gün oldu.',
       if (missed > 0) 'Bilmediklerin yarın yeniden gelecek.' else 'Hepsini bildin.',
     ].join(' ');
-    return ColoredBox(
-      color: ice.bg,
-      child: Stack(children: [
-        const Positioned.fill(child: IceBackground()),
-        Positioned.fill(
-          child: Panes(
-            nav: false,
-            centered: true,
-            left: [
-              Center(
-                child: SizedBox.square(
-                  dimension: 190,
-                  child: Ring(value: 1, size: 190, stroke: 21, child: FittedBox(child: ExcludeSemantics(child: _DrawnTick(ice.tint)))),
-                ),
+    return Stack(children: [
+      if (complete) const Positioned.fill(child: Celebration()),
+      Positioned.fill(
+        child: Panes(
+          nav: false,
+          centered: true,
+          left: [
+            Center(
+              child: SizedBox.square(
+                dimension: 190,
+                child: Ring(value: 1, size: 190, stroke: 21, child: FittedBox(child: ExcludeSemantics(child: _DrawnTick(ice.tint)))),
               ),
-              Semantics(header: true, liveRegion: true, child: Text(complete ? 'Bugünlük tamam' : 'Tur bitti', textAlign: TextAlign.center, style: T.large.on(ice.ink))),
-              Text(text, textAlign: TextAlign.center, style: T.body.on(ice.ink2)),
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(child: Metric('${session.xp}', 'XP')),
-                Expanded(child: Metric('${session.known}', 'bilinen')),
-                Expanded(child: Metric('${session.best}', 'en iyi kombo')),
-              ]),
-              if (s.syncError != null && s.cloud.signedIn) Text('Çevrimdışısın. XP bağlanınca eklenecek.', textAlign: TextAlign.center, style: T.note.on(ice.ink2)),
-              if (s.reminder == null && s.rounds == 1) _AskReminder(),
-            ],
-            right: [
-              if (isWide(context)) HistoryCard(session.history, limit: 6),
-              PrimaryButton('Bitti', onTap: () {
-                final nav = Navigator.of(context), offer = s.rounds == 3 && s.shop.available && !s.shop.premium;
-                nav.pop();
-                if (offer) openPaywall(nav.context); // Once, after the third round.
-              }),
-              LinkButton('Bir tur daha', onTap: () {
-                Navigator.of(context).pop();
-                openRound(context);
-              }),
-            ],
-          ),
+            ),
+            Semantics(header: true, liveRegion: true, child: Text(complete ? 'Bugünlük tamam' : 'Tur bitti', textAlign: TextAlign.center, style: T.large.on(ice.ink))),
+            Text(text, textAlign: TextAlign.center, style: T.body.on(ice.ink2)),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: Metric('${session.xp}', 'XP')),
+              Expanded(child: Metric('${session.known}', 'bilinen')),
+              Expanded(child: Metric('${session.best}', 'en iyi kombo')),
+            ]),
+            if (s.syncError != null && s.cloud.signedIn) Text('Çevrimdışısın. XP bağlanınca eklenecek.', textAlign: TextAlign.center, style: T.note.on(ice.ink2)),
+            if (s.reminder == null && s.rounds == 1) _AskReminder(),
+          ],
+          right: [
+            if (isWide(context)) HistoryCard(session.history, limit: 6),
+            PrimaryButton('Bitti', onTap: () {
+              final nav = Navigator.of(context), offer = s.rounds == 3 && s.shop.available && !s.shop.premium;
+              nav.pop();
+              if (offer) openPaywall(nav.context); // Once, after the third round.
+            }),
+            LinkButton('Bir tur daha', onTap: () {
+              Navigator.of(context).pop();
+              openRound(context);
+            }),
+          ],
         ),
-      ]),
-    );
+      ),
+    ]);
   }
 }
 

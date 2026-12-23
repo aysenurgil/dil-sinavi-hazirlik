@@ -102,6 +102,17 @@ void main() {
         await t.pumpWidget(RepaintBoundary(key: key, child: App(store: f.store, fontFamily: 'SF')));
         await settle(t);
         await shot(t, '$name-03-bugun');
+        if (name == 'ios') {
+          // The middle of a move, frame by frame.
+          await t.tap(find.bySemanticsLabel('Özet'));
+          await t.pump();
+          for (var i = 1; i <= 4; i++) {
+            await t.pump(const Duration(milliseconds: 75));
+            await shot(t, 'gecis-$i');
+          }
+          await settle(t);
+          await tap(t, find.bySemanticsLabel('Bugün'));
+        }
         for (final (n, tab) in const [('04-ozet', 'Özet'), ('05-lig', 'Lig'), ('06-profil', 'Profil')]) {
           if (tab == 'Lig' && !server) continue;
           await tap(t, find.bySemanticsLabel(tab));
@@ -171,6 +182,7 @@ void main() {
           await tap(t, find.text('Anlamını Göster'));
           await tap(t, find.text('Bilmiyorum'));
         }
+        if (name == 'ios' || name == 'ios-dark') await shot(t, '$name-17-kutlama');
         await settle(t);
         await shot(t, '$name-17-bitti');
         await t.pump(const Duration(seconds: 6));

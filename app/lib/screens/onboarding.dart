@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../ui/motion.dart';
 import '../ui/parts.dart';
 import '../ui/theme.dart';
 import 'account.dart';
@@ -37,7 +38,7 @@ class _OnboardingState extends State<Onboarding> {
         child: Stack(children: [
           const Positioned.fill(child: IceBackground()),
           Positioned.fill(
-            child: _second
+            child: SlideSwitch(index: _second ? 1 : 0, child: _second
                 ? Panes(
                     key: const ValueKey(2),
                     nav: false,
@@ -64,7 +65,7 @@ class _OnboardingState extends State<Onboarding> {
                       PrimaryButton('Devam Et', onTap: () => setState(() => _second = true)),
                       LinkButton('Gizlilik ve koşullar', onTap: () => push(context, const LegalIndex())),
                     ]),
-                  ),
+                  )),
           ),
         ]),
       ),

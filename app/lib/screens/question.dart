@@ -28,7 +28,9 @@ class OptionList extends StatelessWidget {
                 onTap: picked == null ? () => onPick(i) : null,
                 shrink: false,
                 radius: 0,
-                child: Container(
+                child: AnimatedContainer(
+                  duration: Duration(milliseconds: still(context) ? 0 : 220),
+                  curve: Curves.easeOut,
                   constraints: const BoxConstraints(minHeight: 56),
                   padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                   decoration: BoxDecoration(

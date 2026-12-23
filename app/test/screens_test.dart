@@ -2,6 +2,8 @@ import 'package:dilsinavihazirlik/data/words.dart';
 import 'package:dilsinavihazirlik/logic/questions.dart';
 import 'package:dilsinavihazirlik/main.dart';
 import 'package:dilsinavihazirlik/screens/question.dart';
+import 'package:dilsinavihazirlik/screens/round.dart';
+import 'package:dilsinavihazirlik/ui/motion.dart';
 import 'package:dilsinavihazirlik/ui/parts.dart';
 import 'package:dilsinavihazirlik/ui/theme.dart';
 import 'package:flutter/foundation.dart';
@@ -228,6 +230,60 @@ void main() {
     await tap(t, find.text('Yedeği Yükle'));
     await t.pump(const Duration(seconds: 1));
     expect((b.store.cards.length, b.store.totalXp, find.text('Bugün').evaluate().isNotEmpty), (12, a.store.totalXp, true));
+  });
+
+  testWidgets('moving between tabs: one screen left at the end, also after quick taps', (t) async {
+    final f = Fixture(cloud: FakeCloud(available: false))..store.finishOnboarding();
+    f.study(12);
+    await open(t, f, still: false);
+    await t.pump(const Duration(seconds: 2));
+    Finder title(String s) => find.descendant(of: find.byType(Panes), matching: find.text(s));
+    Finder tab(String s) => find.byWidgetPredicate((w) => w is Tap && w.label == s);
+    await t.tap(tab('Özet'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 120));
+    expect(find.byType(Panes), findsNWidgets(2), reason: 'both screens take part in the move');
+    await t.tapAt(const Offset(195, 480)); // Where the old screen had its button.
+    await t.pump(const Duration(milliseconds: 60));
+    expect(find.byType(RoundScreen), findsNothing, reason: 'the leaving screen takes no taps');
+    for (final s in ['Profil', 'Bugün', 'Özet', 'Profil', 'Bugün']) {
+      await t.tap(tab(s));
+      await t.pump(const Duration(milliseconds: 70));
+    }
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 1));
+    expect(find.byType(Panes), findsOneWidget);
+    expect(title('Bugün'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('a finished day is celebrated once; less motion switches it all off', (t) async {
+    for (final still in [false, true]) {
+      final f = Fixture(cloud: FakeCloud(available: false))
+        ..store.finishOnboarding()
+        ..store.setGoal(10);
+      f.study(8);
+      await t.pumpWidget(const SizedBox());
+      await open(t, f, still: still);
+      await t.pump(const Duration(seconds: 2));
+      await tap(t, find.text('Devam Et'));
+      await t.pump(const Duration(seconds: 1));
+      for (var i = 0; i < 2; i++) {
+        await tap(t, find.text('Anlamını Göster'));
+        await tap(t, find.text('Bilmiyorum'));
+        await t.pump(const Duration(milliseconds: 400));
+      }
+      expect(find.byType(Celebration), findsOneWidget);
+      expect(find.text('Bugünlük tamam'), findsOneWidget);
+      if (still) {
+        await t.pump(const Duration(milliseconds: 50));
+        expect(t.binding.transientCallbackCount, 0, reason: 'nothing moves');
+      }
+      await t.pump(const Duration(seconds: 6));
+      await t.pump(const Duration(seconds: 1));
+      expect(t.binding.transientCallbackCount, 0, reason: 'nothing keeps running');
+      expect(t.takeException(), isNull);
+    }
   });
 
   // Every main screen on a small phone, a phone and an open foldable, normal and very large text.
