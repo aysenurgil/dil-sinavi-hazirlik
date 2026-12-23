@@ -16,6 +16,9 @@ import 'fakes.dart';
 /// Writes pictures of every screen to SHOTS_DIR. Skipped unless that is set.
 final dir = Platform.environment['SHOTS_DIR'];
 
+/// SHOTS_SERVER=1 also draws the parts that wait for the server: league, account and Premium.
+final server = Platform.environment['SHOTS_SERVER'] != null;
+
 Future<void> loadFonts() async {
   Future<void> font(String family, String path) async =>
       (FontLoader(family)..addFont(File(path).readAsBytes().then((b) => ByteData.sublistView(b)))).load();
@@ -69,9 +72,9 @@ void main() {
         t.view.devicePixelRatio = 2;
         t.view.padding = t.view.viewPadding = FakeViewPadding(top: pad.top * 2, bottom: pad.bottom * 2);
         t.platformDispatcher.platformBrightnessTestValue = dark ? Brightness.dark : Brightness.light;
-        final f = Fixture(shop: FakeShop(available: true), cloud: FakeCloud(email: 'deneme@example.com'));
+        final f = server ? Fixture(shop: FakeShop(available: true), cloud: FakeCloud(email: 'deneme@example.com')) : Fixture(cloud: FakeCloud(available: false));
         f.store.setGoal(30);
-        f.shop.premium = true;
+        f.shop.premium = server;
         await t.pumpWidget(RepaintBoundary(key: key, child: App(store: f.store, fontFamily: 'SF')));
         await settle(t);
         await shot(t, '$name-01-basla');
@@ -97,6 +100,7 @@ void main() {
         await settle(t);
         await shot(t, '$name-03-bugun');
         for (final (n, tab) in const [('04-ozet', 'Özet'), ('05-lig', 'Lig'), ('06-profil', 'Profil')]) {
+          if (tab == 'Lig' && !server) continue;
           await tap(t, find.bySemanticsLabel(tab));
           await shot(t, '$name-$n');
         }
@@ -106,21 +110,23 @@ void main() {
         await shot(t, '$name-08-kelime');
         await back(t);
         await back(t);
-        await tap(t, find.text('Hesap'));
+        await tap(t, find.text(server ? 'Hesap' : 'Verilerim'));
         await shot(t, '$name-09-hesap');
-        await tap(t, find.text('Hesabımı sil'));
+        await tap(t, find.text(server ? 'Hesabımı sil' : 'Verilerimi sil'));
         await shot(t, '$name-10-sil');
         await tap(t, find.text('Vazgeç'));
         await back(t);
-        f.shop.grant(false);
-        await settle(t);
-        await tap(t, find.text('Premium'));
-        await shot(t, '$name-11-premium');
-        await back(t);
+        if (server) {
+          f.shop.grant(false);
+          await settle(t);
+          await tap(t, find.text('Premium'));
+          await shot(t, '$name-11-premium');
+          await back(t);
+        }
         await tap(t, find.text('Sınavım'));
         await shot(t, '$name-12-sinav');
         await back(t);
-        f.shop.grant(true);
+        if (server) f.shop.grant(true);
         await settle(t);
 
         await tap(t, find.bySemanticsLabel('Kartlar'));
@@ -159,28 +165,4 @@ void main() {
       }
     });
   }
-
-  testWidgets('pictures: without a server', skip: dir == null, (t) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    debugDisableShadows = false;
-    try {
-      await t.runAsync(loadFonts);
-      t.view.physicalSize = const Size(393, 852) * 2;
-      t.view.devicePixelRatio = 2;
-      t.view.padding = t.view.viewPadding = const FakeViewPadding(top: 118, bottom: 68);
-      final f = Fixture(cloud: FakeCloud(available: false))..store.finishOnboarding();
-      f.study(7);
-      await t.pumpWidget(RepaintBoundary(key: key, child: App(store: f.store, fontFamily: 'SF')));
-      await settle(t);
-      await shot(t, 'yerel-1-bugun');
-      await tap(t, find.text('Profil'));
-      await shot(t, 'yerel-2-profil');
-      await tap(t, find.text('Verilerim'));
-      await shot(t, 'yerel-3-verilerim');
-    } finally {
-      debugDefaultTargetPlatformOverride = null;
-      debugDisableShadows = true;
-      t.view.reset();
-    }
-  });
 }

@@ -26,5 +26,5 @@ Bağımsız bir uygulamadır. ÖSYM, ETS, Pearson, British Council, IDP ve Cambr
 
 ## Görseller
 
-`cd app && SHOTS_DIR=<klasör> tool/test.sh test/shots_test.dart` bütün ekranları çizer. Bunlar taslaktır; mağazaya yüklenecekleri gerçek cihazdan veya simülatörden, PLAN.md bölüm 12'deki ölçülerde al.
+`cd app && SHOTS_DIR=<klasör> tool/test.sh test/shots_test.dart` bütün ekranları çizer (`SHOTS_SERVER=1` lig, hesap ve Premium ekranlarını ekler). Bunlar taslaktır; mağazaya yüklenecekleri gerçek cihazdan veya simülatörden, PLAN.md bölüm 12'deki ölçülerde al.
 Android ikonu: `play-icon-512.png`. Öne çıkan görsel (1024 x 500) henüz yok.
