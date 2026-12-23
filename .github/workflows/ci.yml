@@ -64,7 +64,7 @@ jobs:
             a=$(readelf -lW "$f" | awk '$1=="LOAD"{print $NF}' | sort -u | tail -1)
             echo "$f $a"; [ $((a)) -ge 16384 ] || exit 1
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: android-test-bundle, path: app/build/app/outputs/bundle/release/app-release.aab, retention-days: 7 }
 
   ios:
