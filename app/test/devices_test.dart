@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
+import 'flow.dart';
 
 /// Screen size and the edges taken by notch, island, camera hole and system bars, in points: left, top, right, bottom.
 typedef Phone = (String, TargetPlatform, double, double, EdgeInsets);
@@ -115,6 +116,19 @@ void main() {
       } finally {
         debugDefaultTargetPlatformOverride = null;
       }
+    });
+  }
+
+  for (final (name, w, h) in [('small', 360.0, 640.0), ('large', 440.0, 956.0)]) {
+    testWidgets('a new user uses the whole app with all movement on, $name', (t) async {
+      addTearDown(t.view.reset);
+      t.view
+        ..devicePixelRatio = 1
+        ..physicalSize = Size(w, h)
+        ..padding = const FakeViewPadding(top: 24, bottom: 48);
+      await t.pumpWidget(App(store: Fixture(cloud: FakeCloud(available: false)).store));
+      await useTheApp(t);
+      await t.pump(const Duration(seconds: 6));
     });
   }
 
