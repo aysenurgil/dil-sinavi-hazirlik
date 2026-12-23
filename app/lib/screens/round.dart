@@ -13,6 +13,7 @@ import '../logic/session.dart';
 import '../ui/parts.dart';
 import '../ui/theme.dart';
 import 'open.dart';
+import 'question.dart';
 
 enum Way { know, unknown, favourite }
 
@@ -127,24 +128,7 @@ class _RoundScreenState extends State<RoundScreen> {
       const SizedBox(width: 14),
       Expanded(
         flex: 4,
-        child: Semantics(
-          label: '${s.target} karttan ${s.done} tanesi tamam',
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(3),
-            child: Container(
-              height: 6,
-              color: ice.fill,
-              alignment: Alignment.centerLeft,
-              child: AnimatedFractionallySizedBox(
-                duration: Duration(milliseconds: still(context) ? 0 : 500),
-                curve: Curves.easeOutCubic,
-                widthFactor: (s.done / s.target).clamp(0, 1),
-                heightFactor: 1,
-                child: DecoratedBox(decoration: BoxDecoration(color: ice.tint, borderRadius: BorderRadius.circular(3))),
-              ),
-            ),
-          ),
-        ),
+        child: ProgressBar(value: s.done / s.target, label: '${s.target} karttan ${s.done} tanesi tamam'),
       ),
       const SizedBox(width: 14),
       Flexible(child: ExcludeSemantics(child: FittedBox(fit: BoxFit.scaleDown, child: Text('${s.done} / ${s.target}', style: T.sub.bold.on(ice.ink2))))),
@@ -507,8 +491,8 @@ class _QuickCheckState extends State<QuickCheck> {
     super.dispose();
   }
 
-  void _pick(Word o) {
-    final s = widget.session, right = o.id == s.word!.id;
+  void _pick(int o) {
+    final s = widget.session, right = o == s.question!.right;
     s.pick(o);
     buzz(s.store, strong: !right);
     if (right) _timer = Timer(const Duration(milliseconds: 750), s.closeCheck);
@@ -516,8 +500,7 @@ class _QuickCheckState extends State<QuickCheck> {
 
   @override
   Widget build(BuildContext context) {
-    final s = widget.session, w = s.word!, ice = Ice.of(context), picked = s.picked, wrong = picked != null && picked.id != w.id;
-    final white = const Color(0xFFFFFFFF);
+    final s = widget.session, q = s.question!, w = q.word, ice = Ice.of(context), picked = s.picked, wrong = picked != null && picked != q.right;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: still(context) ? 1 : 0, end: 1),
       duration: Duration(milliseconds: still(context) ? 0 : 350),
@@ -543,39 +526,11 @@ class _QuickCheckState extends State<QuickCheck> {
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
                   child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Semantics(header: true, child: Text('${w.lemma} ne demek?', style: T.title.on(ice.ink))),
+                    Semantics(header: true, child: Text(q.prompt, style: T.title.on(ice.ink))),
                     const SizedBox(height: 4),
-                    Text(wrong ? 'Doğrusu: ${w.tr}. Bu kelime yarın yeniden gelecek.' : 'Bildiğini pekiştirmek için kısa bir kontrol.', style: T.sub.on(ice.ink2)),
+                    Text(wrong ? 'Doğrusu: ${q.options[q.right]}. Bu kelime yarın yeniden gelecek.' : 'Bildiğini pekiştirmek için kısa bir kontrol.', style: T.sub.on(ice.ink2)),
                     const SizedBox(height: 16),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(24),
-                      child: ColoredBox(
-                        color: ice.fill,
-                        child: Column(children: [
-                          for (final (i, o) in s.options!.indexed)
-                            () {
-                              final ok = picked != null && o.id == w.id, bad = wrong && o.id == picked.id;
-                              return Tap(
-                                onTap: picked == null ? () => _pick(o) : null,
-                                shrink: false,
-                                radius: 0,
-                                child: Container(
-                                  constraints: const BoxConstraints(minHeight: 56),
-                                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                                  decoration: BoxDecoration(
-                                    color: ok ? Ice.button : bad ? Ice.danger : null,
-                                    border: i == s.options!.length - 1 ? null : Border(bottom: BorderSide(color: ice.line, width: .5)),
-                                  ),
-                                  child: Row(children: [
-                                    Expanded(child: Text(o.tr, style: (ok || bad ? T.headline : T.body).on(ok || bad ? white : ice.ink))),
-                                    if (ok || bad) Icon(ok ? CupertinoIcons.checkmark_alt : CupertinoIcons.xmark, size: 20, color: white, semanticLabel: ok ? 'doğru' : 'yanlış'),
-                                  ]),
-                                ),
-                              );
-                            }(),
-                        ]),
-                      ),
-                    ),
+                    OptionList(q, picked: picked, onPick: _pick),
                     if (wrong) ...[
                       const SizedBox(height: 16),
                       Text(w.en, locale: const Locale('en', 'GB'), style: T.body.on(ice.ink)),
@@ -598,15 +553,16 @@ class _QuickCheckState extends State<QuickCheck> {
 // ---------- After the round ----------
 
 class HistoryCard extends StatelessWidget {
-  const HistoryCard(this.history, {super.key, this.limit});
+  const HistoryCard(this.history, {super.key, this.limit, this.missed = 'Tekrar'});
   final List<Answer> history;
   final int? limit;
+  final String missed;
   @override
   Widget build(BuildContext context) {
     final ice = Ice.of(context), all = history.reversed.toList(), rows = limit == null ? all : all.take(limit!).toList();
     final list = [
       for (final (i, a) in rows.indexed)
-        ListRow(leading: Tick(a.known), title: a.word.lemma, english: true, titleBold: true, subtitle: a.word.tr, value: a.known ? null : 'Tekrar', minHeight: 56, last: i == rows.length - 1),
+        ListRow(leading: Tick(a.known), title: a.word.lemma, english: true, titleBold: true, subtitle: a.word.tr, value: a.known ? null : missed, minHeight: 56, last: i == rows.length - 1),
     ];
     return Frost(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

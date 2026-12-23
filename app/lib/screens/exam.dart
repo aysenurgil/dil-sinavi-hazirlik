@@ -136,6 +136,20 @@ class GoalPicker extends StatelessWidget {
   }
 }
 
+class PlacementRow extends StatelessWidget {
+  const PlacementRow({super.key, required this.onTap});
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Frost(
+        child: ListRow(
+            leading: const IconTile(CupertinoIcons.speedometer, Color(0xFF2E7D6B)),
+            title: 'Seviyemi ölç',
+            subtitle: '20 soru, yaklaşık 2 dakika. Bildiğin bölümleri sona alırız.',
+            last: true,
+            onTap: onTap),
+      );
+}
+
 /// What the plan means in plain words.
 class PlanNote extends StatelessWidget {
   const PlanNote({super.key});
@@ -164,6 +178,7 @@ class ExamPage extends StatelessWidget {
       const DateRow(),
       const GoalPicker(),
       const PlanNote(),
+      if (s.canPlace) PlacementRow(onTap: () => openPlacement(context)),
     ]);
   }
 }

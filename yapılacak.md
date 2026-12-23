@@ -27,7 +27,7 @@ Sunucu, hesap, lig ve Premium burada yok; sonraki faz. Bkz. [docs/sunucu-fazi/RE
 
 - [ ] Denetçi bul: akademik İngilizce için bir dil uzmanı, sağlık seti için ayrıca sağlık alanından biri.
 - [ ] Dosyaları ver: `content/free/*.tsv` ve `content/premium/*.tsv`. Excel, Numbers veya Google E-Tablolar ile açılır.
-- [ ] Her satırda bakılacaklar: Türkçe anlam, tür, okunuş, örnek cümle, çeviri, eş ve zıt anlam.
+- [ ] Her satırda bakılacaklar: Türkçe anlam, tür, okunuş, örnek cümle, çeviri, eş ve zıt anlam. Prova soruları örnek cümle ve eş anlamlılardan üretilir; buradaki hata soruya da geçer.
 - [ ] Onaylanan kelimeleri `content/reviewed.txt` dosyasına yaz.
 - [ ] Kontrol: `python3 content/build.py --release` hata vermemeli.
 
@@ -53,6 +53,7 @@ Sunucu, hesap, lig ve Premium burada yok; sonraki faz. Bkz. [docs/sunucu-fazi/RE
   - Bir tur bitir; uygulamayı kapatıp aç, ilerleme duruyor mu
   - Uçak modunda çalışıyor mu
   - Telaffuz sesi geliyor mu
+  - Yedek al, başka bir telefonda geri yükle (dosya seçici gerçek cihazda hiç denenmedi)
   - Günlük hatırlatmayı birkaç dakika sonraya kur, geliyor mu
   - Koyu görünüm, en büyük yazı boyutu, VoiceOver veya TalkBack
   - Katlanır telefonda aç, kapat, tur ortasında katla

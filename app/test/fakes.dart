@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' show Rect;
 
 import 'package:dilsinavihazirlik/data/db.dart';
 import 'package:dilsinavihazirlik/data/words.dart';
@@ -9,6 +10,14 @@ class FakeSpeech implements Speech {
   final said = <String>[];
   @override
   Future<void> say(String english) async => said.add(english);
+}
+
+class FakeFiles implements Files {
+  String? shared, chosen;
+  @override
+  Future<void> share(String name, String text, Rect? from) async => shared = text;
+  @override
+  Future<String?> open() async => chosen;
 }
 
 class FakeReminders implements Reminders {
@@ -120,11 +129,12 @@ class Fixture {
   final FakeCloud cloud;
   final Db db;
   final speech = FakeSpeech();
+  final files = FakeFiles();
   final reminders = FakeReminders();
   DateTime time;
   late Store store;
 
-  Store make() => Store(db: db, book: WordBook.parse(realBook), cloud: cloud, shop: shop, reminders: reminders, speech: speech, clock: () => time);
+  Store make() => Store(db: db, book: WordBook.parse(realBook), cloud: cloud, shop: shop, reminders: reminders, speech: speech, files: files, clock: () => time);
 
   void later(Duration d) => time = time.add(d);
 

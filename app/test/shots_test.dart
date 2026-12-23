@@ -4,7 +4,9 @@ library;
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:dilsinavihazirlik/logic/questions.dart';
 import 'package:dilsinavihazirlik/main.dart';
+import 'package:dilsinavihazirlik/screens/question.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -90,6 +92,7 @@ void main() {
         f.time = DateTime(2026, 11, 14, 19);
         f.store
           ..setExamDate(DateTime(2027, 3, 7))
+          ..setProfile('Deniz', 0)
           ..finishOnboarding();
         f.study(18, missEvery: 7);
         f.cloud.table = [
@@ -129,6 +132,21 @@ void main() {
         if (server) f.shop.grant(true);
         await settle(t);
 
+        await tap(t, find.text('Deniz'));
+        await shot(t, '$name-18-duzenle');
+        await tap(t, find.text('Kaydet'));
+        await tap(t, find.bySemanticsLabel('Bugün'));
+        await tap(t, find.text('Sınav soruları'));
+        Question q() => t.widget<OptionList>(find.byType(OptionList)).question;
+        for (var i = 0; i < 10; i++) {
+          if (i == 0) await shot(t, '$name-19-bosluk');
+          await tap(t, find.text(q().options[(q().right + (i == 1 ? 1 : 0)) % 3]).last);
+          if (i < 2) await shot(t, '$name-20-yanit-$i');
+          await tap(t, find.text('Devam Et'));
+        }
+        await shot(t, '$name-21-prova');
+        await tap(t, find.text('Bitti'));
+
         await tap(t, find.bySemanticsLabel('Kartlar'));
         await shot(t, '$name-13-kart');
         await tap(t, find.text('Anlamını Göster'));
@@ -143,13 +161,12 @@ void main() {
         await t.pump(const Duration(milliseconds: 500));
         await g.up();
         await settle(t);
-        while (find.textContaining('ne demek?').evaluate().isEmpty) {
+        while (find.byType(OptionList).evaluate().isEmpty) {
           if (find.text('Anlamını Göster').evaluate().isNotEmpty) await tap(t, find.text('Anlamını Göster'));
           await tap(t, find.text('Biliyorum'));
         }
         await shot(t, '$name-16-kontrol');
-        final w = f.store.book.words[f.store.queue().first]!;
-        await tap(t, find.text(w.tr).last);
+        await tap(t, find.text(q().options[q().right]).last);
         while (find.text('Bitti').evaluate().isEmpty) {
           await tap(t, find.text('Anlamını Göster'));
           await tap(t, find.text('Bilmiyorum'));

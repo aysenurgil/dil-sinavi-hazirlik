@@ -1,6 +1,9 @@
 import 'dart:convert';
+import 'dart:math';
 
+import 'package:dilsinavihazirlik/data/backup.dart';
 import 'package:dilsinavihazirlik/data/words.dart';
+import 'package:dilsinavihazirlik/logic/questions.dart';
 import 'package:dilsinavihazirlik/logic/rules.dart';
 import 'package:dilsinavihazirlik/logic/session.dart';
 import 'package:dilsinavihazirlik/logic/store.dart';
@@ -151,17 +154,121 @@ void main() {
       expect(f.store.weak, {id: 3});
     });
 
-    test('quick check offers one right meaning and two of the same kind', () {
-      final f = Fixture();
+    test('every question has three different options and one right answer', () {
+      final book = Fixture().store.book, make = QuestionMaker(() => book.words.values, Random(4)), count = {for (final a in Ask.values) a: 0};
+      final byLemma = {for (final w in book.words.values) w.lemma: w}, byMeaning = {for (final w in book.words.values) '${w.pos}/${w.tr}': w};
       // The options are random, so every word is drawn several times.
-      for (final w in [for (var i = 0; i < 10; i++) ...f.store.book.words.values]) {
-        final o = f.store.checkOptions(w);
-        expect(o, contains(w));
-        expect(o, hasLength(3), reason: w.lemma);
-        expect(o.every((x) => x.pos == w.pos), true, reason: w.lemma);
-        final meanings = [for (final x in o) ...{for (final m in x.tr.split(',')) m.trim()}];
-        expect(meanings.toSet(), hasLength(meanings.length), reason: '${w.lemma}: $meanings');
+      for (final w in [for (var i = 0; i < 10; i++) ...book.words.values]) {
+        for (final q in [make.meaning(w), ?make.synonym(w), ?make.gap(w)]) {
+          count.update(q.ask, (n) => n + 1);
+          expect(q.options.toSet(), hasLength(3), reason: '${w.lemma} ${q.options}');
+          for (final (i, o) in q.options.indexed) {
+            if (i == q.right) continue;
+            final other = switch (q.ask) { Ask.meaning => byMeaning['${w.pos}/$o'], Ask.synonym => byLemma[o], Ask.gap => null };
+            if (q.ask != Ask.gap) expect(QuestionMaker.related(w, other!), false, reason: '${w.lemma}: $o is also right');
+          }
+          if (q.ask == Ask.synonym) expect(w.synonyms, contains(q.options[q.right]));
+          if (q.ask == Ask.gap) {
+            expect(q.before + q.options[q.right] + q.after, w.en);
+            expect((q.before + q.after).toLowerCase(), isNot(contains(w.lemma.toLowerCase())), reason: w.en);
+            final ends = {for (final o in q.options) if (q.options[q.right] == w.lemma) '' else o.substring(o.length - 1)};
+            expect(ends, hasLength(1), reason: 'the form gives it away: ${q.options}');
+          }
+        }
       }
+      expect(count[Ask.gap]! / count[Ask.meaning]!, greaterThan(.8), reason: 'most sentences make a gap question');
+    });
+
+    test('practice needs ten met words, changes no schedule and rewards a full score', () {
+      final f = Fixture()..study(9);
+      expect(f.store.practiceReady, 9);
+      f.study(4);
+      final due = {for (final c in f.store.cards.values) c.wordId: c.due}, xp = f.store.totalXp, q = f.store.practice();
+      expect((f.store.practiceReady, q.length, {for (final x in q) x.word.id}.length), (10, 10, 10));
+      expect({for (final x in q) x.ask}, {Ask.gap, Ask.synonym});
+      f.store.practiceDone(9);
+      expect(f.store.perfect, false);
+      f.store.practiceDone(10);
+      expect((f.make().perfect, f.store.totalXp), (true, xp));
+      expect({for (final c in f.store.cards.values) c.wordId: c.due}, due);
+    });
+
+    test('the level test moves known words to the end and loses none', () {
+      final f = Fixture()..study(3), s = f.store, before = s.book.orderFor(s.exam), p = s.placement();
+      expect((p.questions.length, p.bands.length, {for (final q in p.questions) q.word.id}.length), (20, 5, 20));
+      for (final (i, q) in p.questions.indexed) {
+        expect(p.bands[i ~/ 4], contains(q.word.id));
+      }
+      // The first fifth fully known, one more word known in the second.
+      final moved = s.place(p, [for (var i = 0; i < 20; i++) i < 5]);
+      expect(moved, p.bands[0].length + 1);
+      expect(s.order.toSet(), before.toSet());
+      expect(s.order, hasLength(before.length));
+      expect(s.order.sublist(before.length - moved).toSet(), {...p.bands[0], p.questions[4].word.id});
+      expect(s.queue().where(p.bands[0].contains), isEmpty);
+      expect(f.make().order, s.order);
+      expect(s.cards, hasLength(3));
+      s.place(p, List.filled(20, false));
+      expect(s.order, before);
+    });
+
+    test('a backup restores the same progress on another phone', () {
+      final a = Fixture()..study(20, missEvery: 4), b = Fixture()..study(5);
+      a.store
+        ..setExam(Exam.yokdilSaglik)
+        ..setExamDate(DateTime(2027, 3, 7))
+        ..setGoal(20)
+        ..setProfile('  Ada  ', 3)
+        ..toggleFavourite(7)
+        ..place(a.store.placement(), List.filled(20, true));
+      final file = a.store.exportJson();
+      b.store.restore(Backup.read(file));
+      for (final s in [b.store, b.make()]) {
+        expect((s.exam, s.examDate, s.goal, s.name, s.avatar, s.totalXp, s.currentStreak, s.bestCombo), (Exam.yokdilSaglik, DateTime(2027, 3, 7), 20, 'Ada', 3, a.store.totalXp, a.store.currentStreak, a.store.bestCombo));
+        expect([s.favourites, s.queue(limit: 30), s.weak, s.later], [{7}, a.store.queue(limit: 30), a.store.weak, a.store.later]);
+        expect({for (final c in s.cards.values) (c.wordId, c.due, c.stability, c.lapses)}, {for (final c in a.store.cards.values) (c.wordId, c.due, c.stability, c.lapses)});
+      }
+      final first = jsonDecode(file) as Map<String, dynamic>, second = jsonDecode(b.store.exportJson()) as Map<String, dynamic>;
+      for (final table in ['cards', 'events', 'favs', 'days']) {
+        expect(second[table], first[table], reason: 'a second backup holds the same $table');
+      }
+    });
+
+    test('a damaged or foreign file is refused as a whole', () {
+      final f = Fixture()..study(6), good = f.store.exportJson();
+      Map<String, dynamic> fresh() => jsonDecode(good) as Map<String, dynamic>;
+      final bad = <String, void Function(Map<String, dynamic>)>{
+        'other app': (m) => m['app'] = 'x',
+        'newer version': (m) => m['version'] = 2,
+        'missing table': (m) => m.remove('events'),
+        'text for a number': (m) => (m['cards'] as List).first['due'] = 'soon',
+        'impossible difficulty': (m) => (m['cards'] as List).first['difficulty'] = 99,
+        'unknown state': (m) => (m['cards'] as List).first['state'] = 7,
+        'huge xp': (m) => (m['events'] as List).first['xp'] = 999999,
+        'odd id': (m) => (m['events'] as List).first['id'] = "x'; drop table cards;",
+        'same review twice': (m) => (m['events'] as List).add((m['events'] as List).first),
+        'unknown exam': (m) => (m['kv'] as List).add({'k': 'exam', 'v': 'zzz'}),
+        'broken list': (m) => (m['kv'] as List).add({'k': 'later', 'v': '[1,"a"]'}),
+        'long name': (m) => (m['kv'] as List).add({'k': 'name', 'v': 'a' * 500}),
+      };
+      for (final e in bad.entries) {
+        final m = fresh();
+        e.value(m);
+        expect(() => Backup.read(jsonEncode(m)), throwsFormatException, reason: e.key);
+      }
+      for (final text in ['', '[]', '{}', 'null', 'hello', good.substring(0, good.length ~/ 2)]) {
+        expect(() => Backup.read(text), throwsFormatException);
+      }
+      final m = fresh();
+      (m['kv'] as List).addAll([{'k': 'account', 'v': 'someone'}, {'k': 'deck_fen', 'v': '[]'}, {'k': 'reminder', 'v': '480'}]);
+      expect(Backup.read(jsonEncode(m)).settings.keys, isNot(anyOf(contains('account'), contains('deck_fen'), contains('reminder'))), reason: 'only known settings are taken');
+    });
+
+    test('deleting the data also clears the name, the picture and the level test', () async {
+      final f = Fixture()..store.setProfile('Ada', 2);
+      f.store.place(f.store.placement(), List.filled(20, true));
+      await f.store.deleteAccount();
+      expect([f.store.name, f.store.avatar, f.store.later, f.make().name], [null, 0, <int>{}, null]);
     });
 
     test('signing out needs a backup first; deleting clears this phone', () async {
@@ -216,7 +323,7 @@ void main() {
       s.closeCheck();
       expect(s.checking, true, reason: 'cannot skip the check');
       s
-        ..pick(s.options!.firstWhere((o) => o.id != w.id))
+        ..pick((s.question!.right + 1) % 3)
         ..closeCheck();
       expect((s.history.last.known, s.combo, s.canUndo, f.store.cards[w.id]!.lapses), (false, 0, false, 1));
     });

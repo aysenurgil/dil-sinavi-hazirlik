@@ -1,10 +1,8 @@
-import 'dart:convert';
-
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons, CupertinoTextField;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:share_plus/share_plus.dart';
 
+import '../data/backup.dart';
 import '../services/services.dart';
 import '../ui/parts.dart';
 import '../ui/theme.dart';
@@ -153,11 +151,7 @@ class _AccountPageState extends State<AccountPage> {
 
   Future<void> _export() async {
     final s = Scope.read(context), box = context.findRenderObject() as RenderBox?;
-    await SharePlus.instance.share(ShareParams(
-      files: [XFile.fromData(Uint8List.fromList(utf8.encode(s.exportJson())), mimeType: 'application/json', name: 'dil-sinavi-verilerim.json')],
-      fileNameOverrides: const ['dil-sinavi-verilerim.json'],
-      sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & const Size(1, 1),
-    ));
+    await s.files.share('dil-sinavi-yedek.json', s.exportJson(), box == null ? null : box.localToGlobal(Offset.zero) & const Size(1, 1));
   }
 
   Future<void> _delete() async {
@@ -183,7 +177,7 @@ class _AccountPageState extends State<AccountPage> {
     final s = Scope.of(context), ice = Ice.of(context), c = s.cloud;
     return SubPage(title: c.available ? 'Hesap' : 'Verilerim', children: [
       if (!c.available)
-        Text('İlerlemen yalnız bu telefonda tutulur, bize gelmez. İstersen kopyasını indirebilirsin.', style: T.body.on(ice.ink2))
+        Text('İlerlemen yalnız bu telefonda tutulur, bize gelmez. Telefon değiştirmeden önce yedeğini al, yenisinde geri yükle.', style: T.body.on(ice.ink2))
       else if (!c.signedIn)
         Frost(
           padding: const EdgeInsets.all(20),
@@ -208,7 +202,8 @@ class _AccountPageState extends State<AccountPage> {
         ),
       Frost(
         child: Column(children: [
-          ListRow(leading: const IconTile(CupertinoIcons.square_arrow_up, Ice.button), title: 'Verilerimi indir', onTap: _export),
+          ListRow(leading: const IconTile(CupertinoIcons.square_arrow_up, Ice.button), title: c.available ? 'Verilerimi indir' : 'Yedek al', onTap: _export),
+          if (!c.signedIn) ListRow(leading: const IconTile(CupertinoIcons.square_arrow_down, Color(0xFF2E7D6B)), title: 'Yedekten geri yükle', onTap: () => restoreBackup(context)),
           if (c.signedIn) ListRow(leading: const IconTile(CupertinoIcons.arrow_right_square, Color(0xFF5B6B80)), title: 'Çıkış yap', subtitle: 'İlerlemen yedeklenir ve bu telefondan kalkar.', chevron: false, onTap: () => _try(s.signOut, 'Çıkış yapıldı.')),
           ListRow(leading: const IconTile(CupertinoIcons.trash_fill, Ice.danger), title: c.userId != null ? 'Hesabımı sil' : 'Verilerimi sil', last: true, onTap: _delete),
         ]),
@@ -216,4 +211,39 @@ class _AccountPageState extends State<AccountPage> {
       if (_busy) Text('Bekle…', textAlign: TextAlign.center, style: T.sub.on(ice.ink2)),
     ]);
   }
+}
+
+/// Reads a backup the user picks, shows what is in it, and replaces this phone's progress if they agree.
+Future<void> restoreBackup(BuildContext context) async {
+  final s = Scope.read(context);
+  final Backup b;
+  try {
+    final text = await s.files.open();
+    if (text == null) return;
+    b = Backup.read(text);
+  } on AppError catch (e) {
+    if (context.mounted) await note(context, e.message);
+    return;
+  } on FormatException {
+    if (context.mounted) await note(context, 'Bu dosya geçerli bir Dil Sınavı Hazırlık yedeği değil. Telefonundaki ilerleme değişmedi.');
+    return;
+  }
+  if (!context.mounted) return;
+  final here = s.cards.length;
+  final sure = await sheet<bool>(
+    context,
+    title: 'Yedek yüklensin mi?',
+    child: (c) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 6, children: [
+      Text(
+          'Yedekte ${thousands(b.cards.length)} kelime ve ${thousands(b.xp)} XP var.'
+          '${here == 0 ? '' : ' Bu telefondaki ${thousands(here)} kelimelik ilerlemenin yerine geçer. Geri alınamaz.'}',
+          style: T.body.on(Ice.of(c).ink2)),
+      const SizedBox(height: 8),
+      PrimaryButton('Yedeği Yükle', onTap: () => Navigator.of(c).pop(true)),
+      LinkButton('Vazgeç', onTap: () => Navigator.of(c).pop(false)),
+    ]),
+  );
+  if (!(sure ?? false)) return;
+  s.restore(b);
+  if (context.mounted) await note(context, 'Yedeğin yüklendi.');
 }

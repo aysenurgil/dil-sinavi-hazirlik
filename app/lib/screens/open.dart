@@ -6,6 +6,7 @@ import '../ui/parts.dart';
 import '../ui/theme.dart';
 import 'exam.dart';
 import 'paywall.dart';
+import 'quiz.dart';
 import 'round.dart';
 import 'words.dart';
 
@@ -34,6 +35,9 @@ void openRound(BuildContext c, {List<int>? only}) {
   }
   push(c, RoundScreen(session: Session(s, ids, trackGoal: only == null && today.isNotEmpty)));
 }
+
+void openPractice(BuildContext c) => push(c, QuizScreen.practice(Scope.read(c)));
+void openPlacement(BuildContext c) => push(c, QuizScreen.placement(Scope.read(c)));
 
 class NothingLeftPage extends StatelessWidget {
   const NothingLeftPage({super.key});

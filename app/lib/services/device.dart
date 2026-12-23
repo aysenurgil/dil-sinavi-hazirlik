@@ -1,7 +1,12 @@
+import 'dart:convert';
+import 'dart:ui' show Rect;
+
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:timezone/data/latest_10y.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -27,6 +32,35 @@ class DeviceSpeech implements Speech {
       await tts.speak(english);
     } catch (e) {
       debugPrint('speech unavailable: $e');
+    }
+  }
+}
+
+class DeviceFiles implements Files {
+  static const _maxBytes = 32 * 1024 * 1024;
+
+  @override
+  Future<void> share(String name, String text, Rect? from) => SharePlus.instance.share(ShareParams(
+        files: [XFile.fromData(utf8.encode(text), mimeType: 'application/json', name: name)],
+        fileNameOverrides: [name],
+        sharePositionOrigin: from,
+      ));
+
+  @override
+  Future<String?> open() async {
+    try {
+      // Cloud drives often lose the JSON type, so plain and unknown files are offered too; the content is checked anyway.
+      final f = await openFile(acceptedTypeGroups: const [
+        XTypeGroup(label: 'Yedek', extensions: ['json'], mimeTypes: ['application/json', 'text/plain', 'application/octet-stream'], uniformTypeIdentifiers: ['public.json', 'public.plain-text']),
+      ]);
+      if (f == null) return null;
+      if (await f.length() > _maxBytes) throw const AppError('Bu dosya bir yedek için çok büyük.');
+      return utf8.decode(await f.readAsBytes());
+    } on AppError {
+      rethrow;
+    } catch (e) {
+      debugPrint('file not readable: $e');
+      throw const AppError('Dosya okunamadı.');
     }
   }
 }

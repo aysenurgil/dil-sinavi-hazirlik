@@ -5,18 +5,30 @@ import 'package:flutter/foundation.dart';
 import 'package:fsrs/fsrs.dart' as fsrs;
 import 'package:uuid/uuid.dart';
 
+import '../data/backup.dart';
 import '../data/db.dart';
 import '../data/words.dart';
 import '../services/services.dart';
+import 'questions.dart';
 import 'rules.dart';
 
 typedef ReviewResult = ({int xp, int combo});
 typedef Badge = ({String mark, String label, bool earned});
 
+/// A level test: four questions from each fifth of the words not met yet.
+typedef Placement = ({List<Question> questions, List<List<int>> bands});
+
 /// The app's single source of truth: settings, words, progress.
 class Store extends ChangeNotifier {
-  Store({required this.db, required this.book, required this.cloud, required this.shop, required this.reminders, required this.speech, DateTime Function()? clock})
+  Store({required this.db, required this.book, required this.cloud, required this.shop, required this.reminders, required this.speech, required this.files, DateTime Function()? clock})
       : now = clock ?? DateTime.now {
+    _loadPremiumDecks(_readSettings());
+    _load();
+    shop.addListener(_shopChanged);
+    cloud.addListener(_cloudChanged);
+  }
+
+  Map<String, String> _readSettings() {
     final s = db.settings();
     onboarded = s['onboarded'] == '1';
     exam = Exam.byId(s['exam']);
@@ -26,10 +38,11 @@ class Store extends ChangeNotifier {
     haptics = s['haptics'] != '0';
     inLeague = s['in_league'] != '0';
     rounds = int.tryParse(s['rounds'] ?? '') ?? 0;
-    _loadPremiumDecks(s);
-    _load();
-    shop.addListener(_shopChanged);
-    cloud.addListener(_cloudChanged);
+    name = s['name'];
+    avatar = int.tryParse(s['avatar'] ?? '') ?? 0;
+    perfect = s['perfect'] == '1';
+    later = {for (final id in jsonDecode(s['later'] ?? '[]') as List) id as int};
+    return s;
   }
 
   final Db db;
@@ -38,12 +51,23 @@ class Store extends ChangeNotifier {
   final Shop shop;
   final Reminders reminders;
   final Speech speech;
+  final Files files;
   final DateTime Function() now;
 
   late bool onboarded, haptics, inLeague;
   late Exam exam;
   DateTime? examDate;
   late int goal, rounds;
+
+  /// Shown on the profile only; never leaves the phone except in the user's own backup.
+  String? name;
+  late int avatar;
+
+  /// All ten practice questions right at least once.
+  late bool perfect;
+
+  /// Words the level test found known: they come after all others.
+  late Set<int> later;
 
   /// Minutes after midnight, or null when off.
   int? reminder;
@@ -58,6 +82,7 @@ class Store extends ChangeNotifier {
   static final _scheduler = fsrs.Scheduler(learningSteps: const [], relearningSteps: const [], enableFuzzing: false);
   static const _uuid = Uuid();
   final _random = Random();
+  late final _ask = QuestionMaker(() => book.words.values, _random);
 
   void _load() {
     cards = db.cards();
@@ -85,6 +110,13 @@ class Store extends ChangeNotifier {
     syncNow();
   }
 
+  void setProfile(String text, int picture) {
+    final t = text.trim();
+    db.set('avatar', '$picture');
+    avatar = picture;
+    _save(() => name = t.isEmpty ? null : t, 'name', t.isEmpty ? null : t);
+  }
+
   void finishOnboarding() => _save(() => onboarded = true, 'onboarded', '1');
 
   Future<bool> setReminder(int? minutes) async {
@@ -108,7 +140,11 @@ class Store extends ChangeNotifier {
   /// No daily limit while there is no way to buy Premium.
   bool get unlimited => shop.premium || !shop.available;
 
-  List<int> get order => book.orderFor(exam);
+  List<int> get order {
+    final all = book.orderFor(exam);
+    return later.isEmpty ? all : [...all.where((id) => !later.contains(id)), ...all.where(later.contains)];
+  }
+
   String? get missingDeck => exam.decks.where((d) => premiumDecks.containsKey(d) && !book.decks.containsKey(d)).firstOrNull;
   int get unseen => order.where((id) => !cards.containsKey(id)).length;
   Plan get plan => planFor(unseen: unseen, daysLeft: daysLeft, goal: goal, unlimited: unlimited);
@@ -206,19 +242,50 @@ class Store extends ChangeNotifier {
 
   int get everyCheck => checkEvery(db.lastChecks(20));
 
-  /// The right meaning plus two of the same kind, shuffled. No two options share a meaning.
-  List<Word> checkOptions(Word w) {
-    final options = [w];
-    for (final o in book.words.values.where((o) => o.pos == w.pos).toList()..shuffle(_random)) {
-      if (options.length == 3) break;
-      if (options.every((x) => !_shares(o.tr, x.tr))) options.add(o);
+  /// The quick check inside a round. A new word is asked by its meaning; one met before also by a synonym.
+  Question check(Word w) => (cards.containsKey(w.id) && _random.nextBool() ? _ask.synonym(w) : null) ?? _ask.meaning(w);
+
+  // ---------- Practice ----------
+  static const practiceSize = 10;
+
+  /// Words met so far, out of the [practiceSize] that open the practice.
+  int get practiceReady => min(practiceSize, cards.keys.where(book.words.containsKey).length);
+
+  /// Exam-style questions on words already met: a gap, then a synonym, in turn. Changes no schedule.
+  List<Question> practice() {
+    final out = <Question>[];
+    for (final id in cards.keys.where(book.words.containsKey).toList()..shuffle(_random)) {
+      if (out.length == practiceSize) break;
+      final w = book.words[id]!;
+      out.add((out.length.isEven ? _ask.gap(w) ?? _ask.synonym(w) : _ask.synonym(w) ?? _ask.gap(w)) ?? _ask.meaning(w));
     }
-    return options..shuffle(_random);
+    return out;
   }
 
-  static bool _shares(String a, String b) {
-    final x = a.split(',').map((s) => s.trim()).toSet();
-    return b.split(',').any((s) => x.contains(s.trim()));
+  void practiceDone(int right) {
+    if (right == practiceSize && !perfect) _save(() => perfect = true, 'perfect', '1');
+  }
+
+  // ---------- Level test ----------
+  List<int> get _untouched => [for (final id in book.orderFor(exam)) if (!cards.containsKey(id)) id];
+  bool get canPlace => _untouched.length >= 100;
+
+  Placement placement() {
+    final all = _untouched, n = all.length;
+    final bands = [for (var b = 0; b < 5; b++) all.sublist(n * b ~/ 5, n * (b + 1) ~/ 5)];
+    return (questions: [for (final b in bands) for (final id in (b.toList()..shuffle(_random)).take(4)) _ask.meaning(book.words[id]!)], bands: bands);
+  }
+
+  /// A fifth where all four words were known moves to the end of the queue, and so does every single
+  /// known word. Nothing is marked as learned. Returns how many words moved.
+  int place(Placement p, List<bool> right) {
+    final ids = <int>{};
+    for (final (b, band) in p.bands.indexed) {
+      final mine = [for (var i = b * 4; i < b * 4 + 4; i++) if (right[i]) p.questions[i].word.id];
+      ids.addAll(mine.length == 4 ? band : mine);
+    }
+    _save(() => later = ids, 'later', jsonEncode(ids.toList()));
+    return ids.length;
   }
 
   // ---------- Numbers for the screens ----------
@@ -260,20 +327,36 @@ class Store extends ChangeNotifier {
   }
 
   int get bestCombo => db.bestCombo();
+  int get studyDays => days.values.where((d) => d.words > 0).length;
 
   List<Badge> get badges {
-    final s = _longestStreak(), met = cards.length, t = treasury, all = t.lasting + t.growing + t.fresh;
+    final s = longestStreak, met = cards.length, combo = bestCombo, t = treasury, all = t.lasting + t.growing + t.fresh;
     return [
       (mark: '7', label: '7 gün', earned: s >= 7),
+      (mark: '30', label: '30 gün', earned: s >= 30),
+      (mark: '100', label: '100 gün', earned: s >= 100),
+      (mark: '100', label: '100 kelime', earned: met >= 100),
       (mark: '500', label: '500 kelime', earned: met >= 500),
       (mark: '1B', label: '1.000 kelime', earned: met >= 1000),
-      (mark: '×10', label: '10 kombo', earned: bestCombo >= 10),
-      (mark: '30', label: '30 gün', earned: s >= 30),
+      (mark: '×10', label: '10 kombo', earned: combo >= 10),
+      (mark: '×25', label: '25 kombo', earned: combo >= 25),
+      (mark: '10/10', label: 'Tam puan', earned: perfect),
+      (mark: '7/7', label: 'Tam hafta', earned: _fullWeek),
+      (mark: '100', label: '100 kalıcı', earned: cards.values.where((c) => c.lasting).length >= 100),
       (mark: '%90', label: 'Set uzmanı', earned: all > 0 && t.lasting >= all * .9),
     ];
   }
 
-  int _longestStreak() {
+  /// Every day from Monday to Sunday, without the forgiven one.
+  bool get _fullWeek {
+    final perWeek = <int, int>{};
+    for (final e in days.entries) {
+      if (e.value.complete) perWeek.update(weekOf(e.key), (n) => n + 1, ifAbsent: () => 1);
+    }
+    return perWeek.values.any((n) => n == 7);
+  }
+
+  int get longestStreak {
     final done = {for (final e in days.entries) if (e.value.complete) e.key};
     return done.fold(0, (best, d) => done.contains(d + 1) ? best : max(best, streak(done, d)));
   }
@@ -348,17 +431,29 @@ class Store extends ChangeNotifier {
 
   void _erase() {
     db.eraseProgress();
-    for (final k in ['account', 'pulled_at', 'rounds']) {
+    for (final k in ['account', 'pulled_at', 'rounds', 'name', 'avatar', 'later', 'perfect']) {
       db.set(k, null);
     }
-    rounds = 0;
+    _readSettings();
     _last = null;
     _load();
     planReminders();
     notifyListeners();
   }
 
-  String exportJson() => const JsonEncoder.withIndent(' ').convert(db.export());
+  // ---------- Backup file ----------
+  String exportJson() => Backup.write(db);
+
+  /// Puts [b] in place of everything on this phone.
+  void restore(Backup b) {
+    db.restore(
+        settings: {for (final k in Backup.settingKeys) k: b.settings[k], 'onboarded': '1'}, cards: b.cards, events: b.events, favourites: b.favourites, days: b.days);
+    _readSettings();
+    _last = null;
+    _load();
+    planReminders();
+    notifyListeners();
+  }
 }
 
 /// A reminder a day for a week, then one a week for a month, then silence:

@@ -16,9 +16,12 @@ Kartı sağa kaydır: biliyorum. Sola kaydır: bilmiyorum, yarın yeniden gelsin
 
 • 900'e yakın kelime: ortak akademik ve sağlık bilimleri setleri
 • Her kelimede Türkçe anlam, okunuş, örnek cümle, çevirisi ve eş anlamlıları
+• Boşluk doldurma ve yakın anlam sorularıyla prova
+• 20 soruluk seviye testi: bildiklerin sona kalır
 • Unutmadan hemen önce tekrar getiren aralıklı tekrar yöntemi (FSRS)
 • Sınav tarihine göre plan, günlük hedef, seri, seviye ve ödüller
 • Seni zorlayan kelimelerle ayrı tur
+• Yedek al, yeni telefonunda geri yükle
 • İnternetsiz çalışır, hesap istemez, veri toplamaz, reklam yok
 • Koyu görünüm, büyük yazı, ekran okuyucu ve katlanır telefon desteği
 

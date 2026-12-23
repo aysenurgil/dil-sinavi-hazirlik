@@ -3,7 +3,7 @@
 <p align="center">YDS, YÖKDİL, e-TEP, TOEFL iBT, PTE Academic ve IELTS için akademik İngilizce kelimeleri kısa turlarla öğreten uygulama.<br>iOS, Android ve katlanır telefonlar.</p>
 <p align="center"><a href="https://github.com/aysenurgil/dil-sinavi-hazirlik/actions/workflows/ci.yml"><img src="https://github.com/aysenurgil/dil-sinavi-hazirlik/actions/workflows/ci.yml/badge.svg" alt="CI durumu"></a></p>
 
-![Bugün, kelime kartı, kartın arkası, hızlı kontrol ve Özet ekranları](docs/ekran/telefon.png)
+![Bugün, kelime kartı, kartın arkası, boşluk doldurma ve Profil ekranları](docs/ekran/telefon.png)
 
 > **Durum:** Uygulama yazıldı, otomatik testleri var; mağazaya henüz hazır değil. Kelimeler uzman onayı, yasal metinler hukukçu onayı bekliyor. Gerçek cihaz denemesi yapılmadı.
 
@@ -17,10 +17,13 @@
 ## Özellikler
 
 - **Öğrenme:** Türkçe anlam, okunuş, telaffuz, örnek cümle ve çevirisi, eş ve zıt anlamlılar
+- **Sınav soruları:** öğrendiğin kelimelerle boşluk doldurma ve yakın anlam, 10'ar soru
+- **Seviye testi:** 20 soru; bildiğin bölümler sona alınır, hiçbir kelime silinmez
 - **Plan:** sınava kalan gün, günlük hedef, son iki hafta yalnız tekrar
-- **Motivasyon:** kombo, XP, seviye, seri, ödüller
+- **Motivasyon:** kombo, XP, seviye, seri, 12 ödül
+- **Profil:** ad, simge, en uzun seri, 12 haftalık çalışma takvimi
 - **Takip:** haftalık çalışma, kelime hazinesi, yaklaşan tekrarlar, seni zorlayan kelimeler
-- **Gizlilik:** veriler yalnız telefonda; reklam ve izleme yok; istediğin an indir veya sil
+- **Gizlilik:** veriler yalnız telefonda; reklam ve izleme yok; dosyaya yedekle, yeni telefonda geri yükle, istediğin an sil
 - **Erişilebilirlik:** %200 yazı boyutu, ekran okuyucu eylemleri, hareketi azaltma, koyu görünüm
 
 Katlanır telefon açıkken ekran, menteşenin iki yanında iki sütuna bölünür:

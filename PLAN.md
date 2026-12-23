@@ -54,12 +54,12 @@ Alt menü: Bugün, Kartlar, Özet, Profil. Lig, sunucu fazında eklenir. Aşağ�
 | Tur sonu | XP, bilinen, en iyi kombo, seri | Çevrimdışı: "XP bağlanınca eklenecek" |
 | Özet | Haftalık çalışma, kelime hazinesi, yaklaşan tekrarlar | 3 günden az veri: örnek grafik yerine açıklama |
 | Lig (S) | Sıralama, yükselme çizgisi, kalan gün | Hesapsız: lig için giriş gerekir |
-| Profil | Seviye, rozetler, Premium, ayarlar | |
+| Profil | Ad, simge, seviye, çalışma takvimi, ödüller, ayarlar. (S) Premium | |
 | Kelime ayrıntısı | Anlam, telaffuz, örnek, eş ve zıt anlam, "Hata bildir" | |
 | Kelime listesi | Arama; favori, zayıf, kalıcı filtreleri | Sonuç yok: filtreyi temizle |
 | Premium (S) | Süre, tam fiyat, geri yükle, koşullar, kapat düğmesi | Mağazaya ulaşılamıyor |
 | Ayarlar | Hatırlatma, titreşim, günlük hedef. Hareket ve saydamlık telefon ayarını izler | |
-| Verilerim | Verimi indir, sil. (S) Çıkış, **hesabımı sil** | Silme: ne silinir, onay, tamamlandı bilgisi |
+| Verilerim | Yedek al, geri yükle, sil. (S) Çıkış, **hesabımı sil** | Silme: ne silinir, onay, tamamlandı bilgisi |
 | Yasal | Gizlilik, koşullar, aydınlatma metni, içerik lisansları | |
 
 **Ana akış:** Aç, "Devam et", kart, kaydır, hızlı kontrol, tur sonu. Uygulama açıldıktan sonra ilk karta tek dokunuş.
@@ -100,7 +100,7 @@ Puanlar motivasyon içindir; öğrenmeyi tekrar motoru sağlar. Bu yüzden hiçb
 | Seri | Günlük hedef tamamlanınca 1 artar. Haftada 1 ücretsiz dondurma. Gün sınırı kullanıcının saat dilimi |
 | Seviye | Bir sonraki seviye için `1000 + 250 x seviye` XP |
 | Lig | Bronz, Gümüş, Altın, Elmas. 30 kişilik gruplar, pazartesi başlar. İlk 3 çıkar, son 5 düşer. Lig istemeyen kapatabilir |
-| Rozet | 7 ve 30 gün; 500 ve 1.000 kelime; 10 kombo; alan uzmanı (setin %90'ı kalıcı) |
+| Rozet | 12 ödül: 7, 30, 100 gün; 100, 500, 1.000 kelime; 10 ve 25 kombo; provada tam puan; tam hafta; 100 kalıcı kelime; set uzmanı (kalıcı oranı %90) |
 
 **Yapılmayacaklar:** suçlayan bildirim, sahte geri sayım, para ile seri satma, rastgele ödül kutusu.
 
@@ -410,8 +410,15 @@ Her faz çıkış ölçütü sağlanınca biter; tarih değil, kalite kapısı b
 - [x] Yerel günlük hatırlatma; uzun süre açılmazsa seyrekleşir, sonra susar
 - [ ] Gerçek cihazda bildirim ve ses denemesi
 
+### Faz 3b: Kalite eklemeleri
+- [x] Sınav soruları: boşluk doldurma ve yakın anlam; 10 kelime çalışınca açılır, tekrar planını değiştirmez
+- [x] Seviye testi: 5 bölümden 4'er soru; dördü de bilinen bölüm sona alınır, kelime silinmez
+- [x] Yedekten geri yükleme: dosyanın her alanı denetlenir, hatalı dosya bütünüyle reddedilir
+- [x] Profil: ad, simge, en uzun seri, 12 haftalık takvim, 12 ödül
+- [ ] Dosya seçici ve paylaşma, gerçek cihazda
+
 ### Faz 4: Verin ve yasal sayfalar
-- [x] Verimi indir, verimi sil
+- [x] Yedek al, geri yükle, verimi sil
 - [x] Gizlilik, koşullar, kaynaklar, destek: uygulamada ve web sayfası olarak (taslak)
 - [ ] Hukukçu onayı ve boş alanlar (e-posta, tarih, satıcı)
 

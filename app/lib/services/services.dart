@@ -1,6 +1,8 @@
 /// What the app needs from the outside world. Tests replace these with fakes.
 library;
 
+import 'dart:ui' show Rect;
+
 import 'package:flutter/foundation.dart';
 
 import '../data/db.dart';
@@ -15,6 +17,14 @@ abstract class Reminders {
 
   /// Replaces every pending reminder with [times].
   Future<void> schedule(List<DateTime> times);
+}
+
+/// The user's own files: hands a copy to the share sheet, reads one they choose.
+abstract class Files {
+  Future<void> share(String name, String text, Rect? from);
+
+  /// Null when the user cancels.
+  Future<String?> open();
 }
 
 typedef Offer = ({String id, String title, String price, String period});

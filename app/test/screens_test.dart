@@ -1,5 +1,7 @@
 import 'package:dilsinavihazirlik/data/words.dart';
+import 'package:dilsinavihazirlik/logic/questions.dart';
 import 'package:dilsinavihazirlik/main.dart';
+import 'package:dilsinavihazirlik/screens/question.dart';
 import 'package:dilsinavihazirlik/ui/parts.dart';
 import 'package:dilsinavihazirlik/ui/theme.dart';
 import 'package:flutter/foundation.dart';
@@ -151,6 +153,83 @@ void main() {
     expect((f.store.totalXp, f.store.unlimited), (0, true));
   });
 
+  testWidgets('practice: ten questions, then the mistakes as cards', (t) async {
+    final f = Fixture()..store.finishOnboarding();
+    f.study(9);
+    await open(t, f);
+    expect(find.textContaining('9 / 10'), findsOneWidget);
+    f.study(3);
+    await t.pump();
+    await tap(t, find.text('Sınav soruları'));
+    for (var i = 0; i < 10; i++) {
+      final q = t.widget<OptionList>(find.byType(OptionList)).question;
+      expect(find.text(q.prompt), findsOneWidget);
+      if (q.ask == Ask.gap) expect(find.text(q.word.enTr), findsOneWidget);
+      await tap(t, find.text(q.options[i < 2 ? (q.right + 1) % 3 : q.right]).last);
+      expect(find.text(i < 2 ? 'Doğrusu: ${q.options[q.right]}' : 'Doğru'), findsOneWidget);
+      await tap(t, find.text('Devam Et'));
+    }
+    expect((find.text('8 / 10').evaluate().length, find.text('Prova bitti').evaluate().length), (1, 1));
+    await tap(t, find.text('Yanlışları Çalış'));
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('0 / 2'), findsOneWidget);
+    await t.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('a new user can take the level test first', (t) async {
+    final f = Fixture();
+    await open(t, f);
+    await tap(t, find.text('Devam Et'));
+    await tap(t, find.text('Seviyemi ölç'));
+    await t.pump(const Duration(seconds: 1));
+    for (var i = 0; i < 20; i++) {
+      final q = t.widget<OptionList>(find.byType(OptionList)).question;
+      await tap(t, i < 4 ? find.text(q.options[q.right]) : find.text('Bilmiyorum'));
+    }
+    expect(find.text('Test bitti'), findsOneWidget);
+    expect(find.textContaining('${f.store.later.length} kelimeyi sona aldık'), findsOneWidget);
+    expect((f.store.later.length > 100, f.store.cards.length), (true, 0));
+    await tap(t, find.text('Kartlara Başla'));
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('Anlamını Göster'), findsOneWidget);
+  });
+
+  testWidgets('name and picture are saved', (t) async {
+    final f = Fixture()..store.finishOnboarding();
+    await open(t, f);
+    await tap(t, find.text('Profil'));
+    await tap(t, find.text('Adını ekle'));
+    await t.enterText(find.byType(EditableText), 'Deniz');
+    await tap(t, find.bySemanticsLabel('Roket'));
+    await tap(t, find.text('Kaydet'));
+    expect((f.store.name, f.store.avatar, find.text('Deniz').evaluate().length), ('Deniz', 6, 1));
+  });
+
+  testWidgets('back up here, restore on a new phone; a wrong file changes nothing', (t) async {
+    final a = Fixture(cloud: FakeCloud(available: false))..store.finishOnboarding();
+    a.study(12);
+    await open(t, a);
+    await tap(t, find.text('Profil'));
+    await tap(t, find.text('Verilerim'));
+    await tap(t, find.text('Yedek al'));
+    final b = Fixture(cloud: FakeCloud(available: false));
+    b.files.chosen = 'not a backup';
+    await t.pumpWidget(const SizedBox());
+    await open(t, b);
+    await tap(t, find.text('Yedekten geri yükle'));
+    expect(find.textContaining('geçerli bir Dil Sınavı Hazırlık yedeği değil'), findsOneWidget);
+    await tap(t, find.text('Tamam'));
+    b.files.chosen = a.files.shared;
+    await tap(t, find.text('Yedekten geri yükle'));
+    expect(find.textContaining('12 kelime'), findsOneWidget);
+    await tap(t, find.text('Vazgeç'));
+    expect((b.store.cards.length, b.store.onboarded), (0, false));
+    await tap(t, find.text('Yedekten geri yükle'));
+    await tap(t, find.text('Yedeği Yükle'));
+    await t.pump(const Duration(seconds: 1));
+    expect((b.store.cards.length, b.store.totalXp, find.text('Bugün').evaluate().isNotEmpty), (12, a.store.totalXp, true));
+  });
+
   // Every main screen on a small phone, a phone and an open foldable, normal and very large text.
   for (final size in const [Size(320, 568), Size(390, 844), Size(852, 393), Size(700, 900), Size(890, 626), Size(984, 1092)]) {
     for (final text in const [1.0, 2.0]) {
@@ -169,6 +248,19 @@ void main() {
             await tap(t, find.text('Anlamını Göster'));
             expect(t.takeException(), isNull, reason: 'back of the card');
             await tap(t, find.bySemanticsLabel('Turu kapat'));
+            await tap(t, find.bySemanticsLabel('Bugün'));
+            await tap(t, find.text('Sınav soruları'));
+            for (var i = 0; i < 10; i++) {
+              final q = t.widget<OptionList>(find.byType(OptionList)).question;
+              await tap(t, find.text(q.options[(q.right + i) % 3]).last);
+              expect(t.takeException(), isNull, reason: 'question ${q.prompt}');
+              await tap(t, find.text('Devam Et'));
+            }
+            expect(t.takeException(), isNull, reason: 'practice result');
+            await tap(t, find.text('Bitti'));
+            await tap(t, find.bySemanticsLabel('Profil'));
+            await tap(t, find.text('Adını ekle'));
+            expect(t.takeException(), isNull, reason: 'edit profile');
             await t.pump(const Duration(seconds: 6));
           } finally {
             debugDefaultTargetPlatformOverride = null;

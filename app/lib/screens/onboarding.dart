@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../ui/parts.dart';
 import '../ui/theme.dart';
+import 'account.dart';
 import 'exam.dart';
 import 'legal.dart';
 import 'open.dart';
@@ -16,10 +17,10 @@ class Onboarding extends StatefulWidget {
 class _OnboardingState extends State<Onboarding> {
   bool _second = false;
 
-  void _start() {
+  void _start({bool test = false}) {
     final nav = Navigator.of(context), s = Scope.read(context);
     s.finishOnboarding();
-    WidgetsBinding.instance.addPostFrameCallback((_) => openRound(nav.context));
+    WidgetsBinding.instance.addPostFrameCallback((_) => test ? openPlacement(nav.context) : openRound(nav.context));
   }
 
   @override
@@ -44,7 +45,7 @@ class _OnboardingState extends State<Onboarding> {
                       h('Ne kadar vaktin var?'),
                       Text('Sınav gününü ve günlük hedefini seç. İkisini de sonradan değiştirebilirsin.', style: T.body.on(ice.ink2)),
                     ],
-                    right: const [DateRow(), GoalPicker(), PlanNote()],
+                    right: [const DateRow(), const GoalPicker(), const PlanNote(), PlacementRow(onTap: () => _start(test: true))],
                     footer: Column(mainAxisSize: MainAxisSize.min, children: [
                       PrimaryButton('Kartlara Başla', onTap: _start),
                       LinkButton('Geri', onTap: () => setState(() => _second = false)),
@@ -58,7 +59,7 @@ class _OnboardingState extends State<Onboarding> {
                       h('Hangi sınava hazırlanıyorsun?'),
                       Text('Kelimelerini ve günlük hedefini buna göre seçeriz.', style: T.body.on(ice.ink2)),
                     ],
-                    right: const [ExamList()],
+                    right: [const ExamList(), LinkButton('Yedekten geri yükle', onTap: () => restoreBackup(context))],
                     footer: Column(mainAxisSize: MainAxisSize.min, children: [
                       PrimaryButton('Devam Et', onTap: () => setState(() => _second = true)),
                       LinkButton('Gizlilik ve koşullar', onTap: () => push(context, const LegalIndex())),

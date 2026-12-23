@@ -367,7 +367,35 @@ class Metric extends StatelessWidget {
   }
 }
 
-// ---------- Progress ring ----------
+// ---------- Progress ----------
+
+class ProgressBar extends StatelessWidget {
+  const ProgressBar({super.key, required this.value, required this.label});
+  final double value;
+  final String label;
+  @override
+  Widget build(BuildContext context) {
+    final ice = Ice.of(context);
+    return Semantics(
+      label: label,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(3),
+        child: Container(
+          height: 6,
+          color: ice.fill,
+          alignment: Alignment.centerLeft,
+          child: AnimatedFractionallySizedBox(
+            duration: Duration(milliseconds: still(context) ? 0 : 500),
+            curve: Curves.easeOutCubic,
+            widthFactor: value.clamp(0, 1),
+            heightFactor: 1,
+            child: DecoratedBox(decoration: BoxDecoration(color: ice.tint, borderRadius: BorderRadius.circular(3))),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class Ring extends StatelessWidget {
   const Ring({super.key, required this.value, required this.size, required this.stroke, this.child, this.color});

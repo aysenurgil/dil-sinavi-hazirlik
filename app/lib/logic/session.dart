@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../data/words.dart';
+import 'questions.dart';
 import 'store.dart';
 
 typedef Answer = ({Word word, bool known});
@@ -23,15 +24,15 @@ class Session extends ChangeNotifier {
   int xp = 0, combo = 0, best = 0, _sinceCheck = 0;
   final List<Answer> history = [];
   final Set<int> _postponed = {};
-  List<Word>? options;
-  Word? picked;
+  Question? question;
+  int? picked;
 
   Word? get word => _queue.firstOrNull;
   Word? get next => _queue.length > 1 ? _queue[1] : null;
   bool get finished => _queue.isEmpty;
   int get known => history.where((a) => a.known).length;
   int get done => (trackGoal ? _before : 0) + history.length;
-  bool get checking => options != null;
+  bool get checking => question != null;
   bool canUndo = false;
 
   void flip() {
@@ -46,7 +47,7 @@ class Session extends ChangeNotifier {
     if (w == null || checking) return false;
     if (knows && ++_sinceCheck >= store.everyCheck) {
       _sinceCheck = 0;
-      options = store.checkOptions(w);
+      question = store.check(w);
       picked = null;
       canUndo = false;
       flipped = false; // The meaning must not show behind the question.
@@ -57,18 +58,18 @@ class Session extends ChangeNotifier {
     return false;
   }
 
-  void pick(Word option) {
+  void pick(int option) {
     if (!checking || picked != null) return;
     picked = option;
     notifyListeners();
   }
 
   void closeCheck() {
-    final w = word, choice = picked;
-    if (w == null || choice == null) return;
-    options = null;
+    final q = question, choice = picked;
+    if (q == null || choice == null) return;
+    question = null;
     picked = null;
-    _record(w, choice.id == w.id, check: true);
+    _record(q.word, choice == q.right, check: true);
   }
 
   void _record(Word w, bool knows, {required bool check}) {

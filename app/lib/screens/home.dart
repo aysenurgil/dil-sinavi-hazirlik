@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../data/words.dart';
 import '../logic/rules.dart';
+import '../logic/store.dart';
 import '../ui/parts.dart';
 import '../ui/theme.dart';
 import 'open.dart';
@@ -94,6 +95,12 @@ class HomeScreen extends StatelessWidget {
               title: 'Zayıf kelimeler',
               subtitle: weak == 0 ? 'Şu an seni zorlayan kelime yok' : '$weak kelime seni zorluyor',
               onTap: () => openWords(context, WordFilter.weak),
+            ),
+            ListRow(
+              leading: const IconTile(CupertinoIcons.square_pencil_fill, Color(0xFF4A5BC0)),
+              title: 'Sınav soruları',
+              subtitle: s.practiceReady < Store.practiceSize ? '${Store.practiceSize} kelime çalışınca açılır (${s.practiceReady} / ${Store.practiceSize})' : 'Boşluk doldurma ve yakın anlam, ${Store.practiceSize} soru',
+              onTap: s.practiceReady < Store.practiceSize ? null : () => openPractice(context),
             ),
             ListRow(
               leading: const IconTile(CupertinoIcons.textformat, Ice.button),

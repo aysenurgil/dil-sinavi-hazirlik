@@ -156,6 +156,19 @@ class Db {
 
   void eraseProgress() => _db.execute('delete from cards; delete from events; delete from favs; delete from days;');
 
+  /// Replaces all progress and the given settings in one step: either everything or nothing.
+  void restore({required Map<String, String?> settings, required List<CardRow> cards, required List<EventRow> events, required Set<int> favourites, required Map<int, DayRow> days}) =>
+      transaction(() {
+        eraseProgress();
+        settings.forEach(set);
+        cards.forEach(putCard);
+        events.forEach(addEvent);
+        for (final id in favourites) {
+          setFavourite(id, true);
+        }
+        days.forEach(putDay);
+      });
+
   Map<String, Object?> export() => {
         'kv': [for (final r in _db.select("select * from kv where k not like 'deck%'")) Map.of(r)], // Deck texts are ours, not the user's.
         for (final t in ['cards', 'events', 'favs', 'days']) t: [for (final r in _db.select('select * from $t')) Map.of(r)],
