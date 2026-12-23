@@ -335,7 +335,7 @@ Kontrol tarihi 23 Aralık 2026. Şartlar değişir; başvurudan hemen önce yeni
 - [ ] Geliştirici hesabı, tek sefer 25 USD, 18 yaş üstü ([kaynak](https://support.google.com/googleplay/android-developer/answer/6112435))
 - [ ] Kişisel hesapta kapalı test: **en az 12 kişi, kesintisiz 14 gün**; ardından üretim başvurusu, inceleme genelde 7 gün veya daha kısa ([kaynak](https://support.google.com/googleplay/android-developer/answer/14151465))
 - [x] Hedef API 36 ([kaynak](https://support.google.com/googleplay/android-developer/answer/11926878))
-- [ ] 16 KB bellek sayfası desteği; 1 Şubat 2027'den sonra desteklemeyen güncelleme yayınlanamaz ([kaynak](https://developer.android.com/guide/practices/page-sizes))
+- [x] 16 KB bellek sayfası desteği; 1 Şubat 2027'den sonra desteklemeyen güncelleme yayınlanamaz ([kaynak](https://developer.android.com/guide/practices/page-sizes))
 - [ ] (S) Hesap silme: uygulama içi yol **ve** web bağlantısı ([kaynak](https://support.google.com/googleplay/android-developer/answer/13327111))
 - [ ] Data safety formu, SDK'ların topladığı veri dahil; gizlilik politikası bağlantısı ([kaynak](https://support.google.com/googleplay/android-developer/answer/10787469))
 - [ ] (S) Abonelik: dönem, otomatik yenileme, toplam fiyat, uygulamanın aboneliksiz kullanılabildiği, kolay iptal, kapatma düğmesi ([kaynak](https://support.google.com/googleplay/android-developer/answer/9900533)). Yıllık planda yalnız aylık karşılık göstermek ihlal sayılır
@@ -388,7 +388,7 @@ Her faz çıkış ölçütü sağlanınca biter; tarih değil, kalite kapısı b
 - [x] Tasarım: iOS, Android, iPhone Duo, Galaxy Z Fold; onaylandı
 - [x] İsim: Dil Sınavı Hazırlık (telefonda "Dil Sınavı")
 - [x] Flutter projesi, CI dosyaları, Dependabot, güvenlik bildirimi
-- [ ] CI'da ilk Android ve iOS derlemesi (yerelde Xcode ve Android SDK yok)
+- [x] GitHub'da Android ve iOS derlemesi (imzasız; yerelde Xcode ve Android SDK yok)
 - [ ] TÜRKPATENT kontrolü, dal koruması, geliştirici hesapları
 
 ### Faz 1: Kartlar ve arayüz

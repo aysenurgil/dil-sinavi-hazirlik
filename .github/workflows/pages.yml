@@ -10,9 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     environment: { name: github-pages, url: "${{ steps.page.outputs.page_url }}" }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: python3 web/build.py --release
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
       - id: page
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

@@ -7,6 +7,10 @@ updates:
   - package-ecosystem: gradle
     directory: /app/android
     schedule: { interval: monthly }
+    ignore: # Each Flutter release supports fixed versions of these; raise them together with Flutter.
+      - dependency-name: gradle-wrapper
+      - dependency-name: com.android.application
+      - dependency-name: org.jetbrains.kotlin.android
   - package-ecosystem: npm
     directory: /supabase/tests
     schedule: { interval: monthly }
