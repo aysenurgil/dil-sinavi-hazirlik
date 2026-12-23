@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - name: Word tables
@@ -37,7 +37,7 @@ jobs:
     timeout-minutes: 30
     defaults: { run: { working-directory: app } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with: { flutter-version: "${{ env.FLUTTER }}", cache: true }
       - run: flutter pub get --enforce-lockfile
@@ -50,7 +50,7 @@ jobs:
     timeout-minutes: 45
     defaults: { run: { working-directory: app } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17, cache: gradle }
       - uses: subosito/flutter-action@v2
@@ -73,7 +73,7 @@ jobs:
     timeout-minutes: 60
     defaults: { run: { working-directory: app } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with: { flutter-version: "${{ env.FLUTTER }}", cache: true }
       - run: flutter pub get --enforce-lockfile
